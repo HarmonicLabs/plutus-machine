@@ -13,7 +13,7 @@ Update this file at the end of every phase. One row per phase. Keep evidence lin
 
 | Phase | Scope | Status | Commit | Gate evidence |
 |---|---|---|---|---|
-| 0 | Toolchain, module scaffold, Selûne recon | in progress | — | MoonBit pin verified; Selûne doctor; `sqlite3.h` blocker |
+| 0 | Toolchain, module scaffold, Selûne recon | done | `7e05d7c` | `moon check`/`moon test` 1/1; Selûne doctor; `sqlite3.h` blocker |
 | 1 | Budget, sizes, errors | todo | — | — |
 | 2 | UPLC terms, builtin tags, flat + text decoders | todo | — | — |
 | 3 | CEK core without builtins | todo | — | — |
@@ -62,8 +62,8 @@ Status values: `todo`, `in progress`, `blocked`, `deferred`, `done`.
 | # | Decision | Status | Notes |
 |---|---|---|---|
 | D1 | Port scope starts at UPLC + CEK + costs, not the whole `@harmoniclabs/cbor`/recording stack | proposed | See PLAN §3.7 |
-| D2 | `experimental_crypto` is acceptable only with differential tests and an explicit caveat | proposed | `justinwongcn/experimental_crypto@0.0.3`, a build-only fork of `mizchi/experimental_crypto@0.0.2` (Apache-2.0); unaudited educational code; vendor if accepted |
-| D3 | BLS12-381 strategy: pure / FFI / unsupported | **open** | 171 conformance cases (all budgeted) depend on BLS; ~23.6% of the 724 budgets |
+| D2 | `experimental_crypto` is acceptable only with differential tests and an explicit caveat | accepted 2026-11-30 | vendor `justinwongcn/experimental_crypto@0.0.3` source under `moonbit/vendor/`, license preserved; differential-test every primitive |
+| D3 | BLS12-381 strategy: pure / FFI / unsupported | accepted 2026-11-30: C until Phase 7 | explicit builtin error; 171 cases skipped; revisit at Phase 7 |
 | D4 | Selûne Tier 1 setup on this host vs remote Tier-1 host | **open** | `libsqlite3-dev` install needs approval |
 | D5 | `evalAsync`/SourceMap/Recording out of first experiment | proposed | Revisit after Phase 9 |
 
@@ -77,6 +77,10 @@ Append one entry per session/phase: date, phase, what changed, commands run, res
 2026-11-30  Phase 0  Recon only. Installed pinned MoonBit, cloned Selûne, ran doctor,
                      probed MoonBit/BigInt/Bytes/crypto/Ed25519. Created branch
                      experiment/moonbit-port and wrote PLAN.md/PROGRESS.md. No port code.
+2026-11-30  Phase 0  Scaffolded `moonbit/` (module + `core` package) and
+                     `scripts/moonbit/test.sh`; gate passes (`moon check` clean,
+                     `moon test --target native` 1/1). D2/D3 accepted; Selûne `agentic`
+                     remains blocked on `sqlite3.h`. Commit `7e05d7c`.
 ```
 
 ---
