@@ -7,9 +7,13 @@ import {
 }
 
 // Values
+pub fn builtin_n_args(BuiltinTag) -> Int32
+
 pub fn builtin_tag_from_number(Int32) -> BuiltinTag?
 
 pub fn builtin_tag_from_string(String) -> BuiltinTag?
+
+pub fn builtin_tag_n_required_forces(BuiltinTag) -> Int32
 
 pub fn builtin_tag_number(BuiltinTag) -> Int32
 

@@ -1,13 +1,4 @@
 ///|
-fn builtin_tag_n_required_forces(tag : BuiltinTag) -> Int {
-  match tag {
-    IfThenElse | ChooseUnit | Trace | MkCons | HeadList | TailList | NullList | ChooseData => 1
-    FstPair | SndPair | ChooseList => 2
-    _ => 0
-  }
-}
-
-///|
 fn decode_utf8(bytes : BytesView) -> String raise UplcError {
   try @utf8.decode(bytes) catch {
     _ => raise UplcError("text: invalid UTF-8")
@@ -119,7 +110,7 @@ fn TextParser::read_uint_literal(self : TextParser) -> BigInt raise UplcError {
 fn TextParser::read_raw_string(self : TextParser) -> String raise UplcError {
   self.skip_ws()
   if self.peek() != 34 {
-    raise UplcError("text: expected a string literal")
+    raise UplcError("text: expected a string literal at \{self.pos}")
   }
   self.pos = self.pos + 1
   let start = self.pos
@@ -634,17 +625,7 @@ fn TextParser::parse_term(
       "error" => Term::Error
       "delay" => Term::Delay(self.parse_term(env, dbn))
       "force" => {
-        let child = self.parse_term(env, dbn)
-        match child {
-          Term::Builtin(tag) if builtin_tag_n_required_forces(tag) == 1 => child
-          Term::Force(inner) => {
-            match inner {
-              Term::Builtin(tag) if builtin_tag_n_required_forces(tag) == 2 => inner
-              _ => Term::Force(child)
-            }
-          }
-          _ => Term::Force(child)
-        }
+        Term::Force(self.parse_term(env, dbn))
       }
       "lam" => {
         let name = self.read_word()

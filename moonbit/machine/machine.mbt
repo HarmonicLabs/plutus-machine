@@ -34,11 +34,12 @@ fn term_tag(term : @uplc.Term) -> Int {
 fn spent_budget(
   counts : Array[Int],
   costs : @costs.MachineCosts,
+  spent : @core.ExBudget,
 ) -> @core.ExBudget {
   let startup = costs.startup()
   let step_costs = costs.steps()
-  let mut cpu = startup.cpu()
-  let mut mem = startup.mem()
+  let mut cpu = startup.cpu() + spent.cpu()
+  let mut mem = startup.mem() + spent.mem()
   for i in 0..<counts.length() {
     let n = BigInt::from_int(counts[i])
     cpu = cpu + n * step_costs[i].cpu()
@@ -60,6 +61,7 @@ pub fn eval(term : @uplc.Term) -> Value {
 pub fn eval_with_budget(term : @uplc.Term) -> EvalResult {
   let costs = @costs.default_machine_costs()
   let counts : Array[Int] = [0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+  let spent = @core.ExBudget::zero()
   let mut state : State = State::Compute(Context::NoFrame, Env::Nil, term)
   while true {
     match state {
@@ -71,13 +73,13 @@ pub fn eval_with_budget(term : @uplc.Term) -> EvalResult {
       State::Return(ctx, value) => {
         match value {
           Value::Error(_) => {
-            return { value: value, budget: spent_budget(counts, costs) }
+            return { value: value, budget: spent_budget(counts, costs, spent) }
           }
-          _ => state = return_compute(ctx, value)
+          _ => state = return_compute(ctx, value, spent)
         }
       }
       State::Done(value) => {
-        return { value: value, budget: spent_budget(counts, costs) }
+        return { value: value, budget: spent_budget(counts, costs, spent) }
       }
     }
   }
@@ -134,17 +136,17 @@ fn compute(ctx : Context, env : Env, term : @uplc.Term) -> State {
 }
 
 ///|
-fn return_compute(ctx : Context, value : Value) -> State {
+fn return_compute(ctx : Context, value : Value, spent : @core.ExBudget) -> State {
   match ctx {
     Context::NoFrame => State::Done(value)
     Context::FrameAwaitFunTerm(arg_term, env, parent) => {
       State::Compute(Context::FrameAwaitArg(value, parent), env, arg_term)
     }
     Context::FrameAwaitArg(arg_value, parent) => {
-      apply_evaluate(parent, arg_value, value)
+      apply_evaluate(parent, arg_value, value, spent)
     }
     Context::FrameAwaitFunValue(arg_value, parent) => {
-      apply_evaluate(parent, value, arg_value)
+      apply_evaluate(parent, value, arg_value, spent)
     }
     Context::FrameForce(parent) => force_evaluate(parent, value)
     Context::FrameConstr(index, branches, resolved, env, parent) => {
@@ -190,17 +192,25 @@ fn return_compute(ctx : Context, value : Value) -> State {
 }
 
 ///|
-fn apply_evaluate(ctx : Context, fun : Value, arg : Value) -> State {
+fn apply_evaluate(ctx : Context, fun : Value, arg : Value, spent : @core.ExBudget) -> State {
   match fun {
     Value::Lambda(body, env) => {
       State::Compute(ctx, extend_env(env, arg), body)
     }
-    Value::PartialBuiltin(tag, _, _) => {
-      State::Done(
-        Value::Error(
-          @core.cek_unsupported_builtin(@uplc.builtin_tag_to_string(tag)),
-        ),
-      )
+    Value::PartialBuiltin(tag, args, forces) => {
+      let expected_forces = @uplc.builtin_tag_n_required_forces(tag)
+      if forces < expected_forces {
+        return State::Done(
+          Value::Error(@core.cek_other("builtin: not enough forces")),
+        )
+      }
+      let new_args : Array[Value] = args[:].to_owned()
+      new_args.push(arg)
+      if new_args.length() == @uplc.builtin_n_args(tag) {
+        State::Return(ctx, eval_builtin(tag, new_args, spent))
+      } else {
+        State::Return(ctx, Value::PartialBuiltin(tag, new_args, forces))
+      }
     }
     _ => {
       State::Done(Value::Error(@core.cek_other("apply: non-function value")))
@@ -212,12 +222,15 @@ fn apply_evaluate(ctx : Context, fun : Value, arg : Value) -> State {
 fn force_evaluate(ctx : Context, value : Value) -> State {
   match value {
     Value::Delay(term, env) => State::Compute(ctx, env, term)
-    Value::PartialBuiltin(tag, _, _) => {
-      State::Done(
-        Value::Error(
-          @core.cek_unsupported_builtin(@uplc.builtin_tag_to_string(tag)),
-        ),
-      )
+    Value::PartialBuiltin(tag, args, forces) => {
+      let expected_forces = @uplc.builtin_tag_n_required_forces(tag)
+      if forces >= expected_forces {
+        State::Done(
+          Value::Error(@core.cek_other("force: builtin already has all forces")),
+        )
+      } else {
+        State::Return(ctx, Value::PartialBuiltin(tag, args, forces + 1))
+      }
     }
     _ => State::Done(Value::Error(@core.cek_other("force: non-delay value")))
   }

@@ -29,8 +29,8 @@ test "parse builtin and force" {
     "(program 1.0.0 (force (builtin ifThenElse)))",
   )
   match term {
-    Term::Builtin(IfThenElse) => ()
-    _ => fail("expected collapsed ifThenElse builtin")
+    Term::Force(Term::Builtin(IfThenElse)) => ()
+    _ => fail("expected forced ifThenElse builtin")
   }
 }
 

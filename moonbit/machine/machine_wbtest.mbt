@@ -83,6 +83,23 @@ test "applying a non-function is an error value" {
 }
 
 ///|
+test "shift byte string" {
+  let (_, term) = @uplc.parse_uplc_text(
+    "(program 1.0.0 [ [ (builtin shiftByteString) (con bytestring #ebfc) ] (con integer 16) ])",
+  )
+  match eval(term) {
+    Value::Const(c) =>
+      match c.value() {
+        @uplc.ConstValue::ByteStr(bs) => {
+          inspect(@hex.encode(bs), content="0000")
+        }
+        _ => fail("expected bytes")
+      }
+    _ => fail("expected constant")
+  }
+}
+
+///|
 test "unbound variable is an error value" {
   match eval(@uplc.term_var(0)) {
     Value::Error(_) => ()
