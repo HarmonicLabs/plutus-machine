@@ -18,7 +18,7 @@ Port `@harmoniclabs/plutus-machine` v3.1.0 to MoonBit as an experimental, confor
 
 The TS package stays the source of truth until the MoonBit machine matches it. No production use.
 
-**Hardest item:** BLS12-381 pairing (no MoonBit package exists). That is an explicit decision gate in Phase 7, not an assumption.
+**Hardest item:** BLS12-381 pairing (no MoonBit package exists). 171 conformance cases (all with budgets, ~23.6% of the 724 budgeted cases) depend on it. That is an explicit decision gate in Phase 7, not an assumption.
 
 ---
 

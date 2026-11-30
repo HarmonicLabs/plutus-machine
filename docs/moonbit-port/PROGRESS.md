@@ -62,8 +62,8 @@ Status values: `todo`, `in progress`, `blocked`, `deferred`, `done`.
 | # | Decision | Status | Notes |
 |---|---|---|---|
 | D1 | Port scope starts at UPLC + CEK + costs, not the whole `@harmoniclabs/cbor`/recording stack | proposed | See PLAN §3.7 |
-| D2 | `experimental_crypto` is acceptable only with differential tests and an explicit caveat | proposed | Needs Michele |
-| D3 | BLS12-381 strategy: pure / FFI / unsupported | **open** | Phase 7 gate |
+| D2 | `experimental_crypto` is acceptable only with differential tests and an explicit caveat | proposed | `justinwongcn/experimental_crypto@0.0.3`, a build-only fork of `mizchi/experimental_crypto@0.0.2` (Apache-2.0); unaudited educational code; vendor if accepted |
+| D3 | BLS12-381 strategy: pure / FFI / unsupported | **open** | 171 conformance cases (all budgeted) depend on BLS; ~23.6% of the 724 budgets |
 | D4 | Selûne Tier 1 setup on this host vs remote Tier-1 host | **open** | `libsqlite3-dev` install needs approval |
 | D5 | `evalAsync`/SourceMap/Recording out of first experiment | proposed | Revisit after Phase 9 |
 
