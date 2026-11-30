@@ -1,1 +1,3 @@
-
+import {
+  "harmoniclabs/plutus_machine/data" @data,
+}
