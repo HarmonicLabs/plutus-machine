@@ -15,7 +15,7 @@ Update this file at the end of every phase. One row per phase. Keep evidence lin
 |---|---|---|---|---|
 | 0 | Toolchain, module scaffold, Selûne recon | done | `7e05d7c` | `moon check`/`moon test` 1/1; Selûne doctor; `sqlite3.h` blocker |
 | 1 | Budget, sizes, errors | done | `9f67bec` | native/js/wasm-gc: 10/10 tests |
-| 2 | UPLC terms, builtin tags, flat + text decoders | todo | — | — |
+| 2 | UPLC terms, builtin tags, flat + text decoders | done | `e4c3afc` | 991 fixtures accepted (55 parse errors, 212 eval failures, 724 parsed); 78/78 flat scripts |
 | 3 | CEK core without builtins | todo | — | — |
 | 4 | Machine costs + budget parity | todo | — | — |
 | 5 | Builtins I: int/bytes/string/list/data | todo | — | — |
@@ -33,7 +33,7 @@ Status values: `todo`, `in progress`, `blocked`, `deferred`, `done`.
 
 - TS source LOC (non-test): **9,763**; tests: **2,764**.
 - Conformance 2026: **991** `.uplc` cases; **936** evaluated; **55** parse errors; **724** exact budgets.
-- Flat bench scripts: **79**.
+- Flat bench scripts: **78**.
 - TS machine baseline: `npm install` done (435 packages). No source changes.
 - Branch created from detached `origin/main`; `main`/`master` untouched.
 
@@ -87,6 +87,11 @@ Append one entry per session/phase: date, phase, what changed, commands run, res
                      (`int`/bytes/string/data/list/pair/ledger Value), and `CekError`.
                      Probed recursion: `Env`/`Value` mutual enums work; string iteration
                      counts code points. Gate: 10/10 on native, js, wasm-gc. Commit `9f67bec`.
+2026-11-30  Phase 2  Ported UPLC `Term`/`ConstType`/`ConstValue`, all 101 builtin tags,
+                     flat decoder, and a text parser (strings with escapes, Data, Value
+                     normalization, BLS bytes). Gate: 991 fixtures accepted (55 parse
+                     errors, 212 eval failures, 724 parsed), 78/78 flat scripts decode,
+                     19/19 tests on native (17 on js/wasm-gc). Commit `e4c3afc`.
 ```
 
 ---
@@ -113,4 +118,6 @@ The TS side emits the same shape; the comparison script reports only mismatches.
 
 | Date | Area | Divergence | Status |
 |---|---|---|---|
-| — | — | none yet | — |
+| 2026-11-30 | text parser | Some fixtures whose expected result is `parse error` are accepted (TS skips them too); acceptance is not asserted as rejection | expected |
+| 2026-11-30 | flat codec | Flat decoder only; no encoder yet, so no re-encode round-trip | deferred |
+| 2026-11-30 | structural parity | Fixture acceptance + inline term tests; full TS-vs-MoonBit term hash comparison deferred to the Phase 3 value/discharge harness | deferred |

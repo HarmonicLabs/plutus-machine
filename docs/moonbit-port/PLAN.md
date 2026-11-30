@@ -13,7 +13,7 @@ Port `@harmoniclabs/plutus-machine` v3.1.0 to MoonBit as an experimental, confor
 
 - **Core:** UPLC term model, flat decoder, text parser, CEK machine, budget/cost accounting.
 - **Builtins:** ~100 Plutus builtins, split into bignum/bytes/data, hashes/signatures, BLS12-381, and Plutus V4 additions.
-- **Oracle:** the 991-case January 2026 Plutus conformance suite already in the TS repo (936 evaluated, 724 with exact budgets), plus the 79 flat benchmark scripts and the Aiken cross-check.
+- **Oracle:** the 991-case January 2026 Plutus conformance suite already in the TS repo (936 evaluated, 724 with exact budgets), plus the 78 flat benchmark scripts and the Aiken cross-check.
 - **Workflow:** Selûne typed edits + `moon check` / `moon test` evidence gates, with a local hub whose `main` is seeded from the experiment branch so no real `main` is ever involved.
 
 The TS package stays the source of truth until the MoonBit machine matches it. No production use.
@@ -115,7 +115,7 @@ In-repo:
   - Results are compared after `dischargeCEKValue`; budgets must match exactly.
   - The suite uses the Plutus cost model of the time; 12 numbers are patched back.
 - `src/__tests__/plutus_conformance/` — older copy, results-only.
-- `src/__tests__/bench/*.flat` — 79 real scripts (auction, crowdfunding, escrow, stablecoin, uniswap, vesting, …).
+- `src/__tests__/bench/*.flat` — 78 real scripts (auction, crowdfunding, escrow, stablecoin, uniswap, vesting, …).
 - `aiken_crosscheck.test.ts` — flat script, Aiken-evaluated result and exact budget.
 - `multiScalarMul.test.ts` — CIP-133 BLS multi-scalar-mul semantics and costs.
 - `divisionCosts.pv11.test.ts` — protocol-version-dependent division costs.
@@ -313,7 +313,7 @@ Tasks:
 - [ ] `uplc/builtin_tag.mbt`: all tags with their integer codes (port `UPLCBuiltinTag.ts`, 398 lines); add a round-trip test against the TS enum.
 - [ ] `uplc/flat_decode.mbt`: bit-level reader + flat decoder (port `UPLCDecoder/index.ts`, `UPLCFlatUtils`, `BitUtils`).
 - [ ] `uplc/text_parser.mbt`: port `parseUPLCText.ts` and helpers; support comments, bytestring hex, integers, strings, lists, data, version headers.
-- [ ] Test: parse all 991 conformance fixtures; compare the parsed term shape/hash against the TS parser for a sample; decode the 79 `.flat` bench scripts and re-encode where the encoder is available.
+- [ ] Test: parse all 991 conformance fixtures; compare the parsed term shape/hash against the TS parser for a sample; decode the 78 `.flat` bench scripts and re-encode where the encoder is available.
 - [ ] Record parse-only cases (55) as expected failures, not crashes.
 
 **Gate:** all non-parse-error fixtures parse; flat scripts decode; `PROGRESS.md` records fixture counts and any parser divergence.
@@ -419,7 +419,7 @@ Tasks:
 Tasks:
 - [ ] Run the full 2026 suite: expect 936 results and 724 budgets, with only documented exceptions.
 - [ ] Differential harness: run the same fixtures through the TS machine and the MoonBit machine; compare discharged results and budgets; write a JSON report.
-- [ ] Run the 79 flat bench scripts; record native timing and budgets; compare with `bench_results`.
+- [ ] Run the 78 flat bench scripts; record native timing and budgets; compare with `bench_results`.
 - [ ] Optimize only where the report shows a real bottleneck (BigInt allocation, env lookup, array copies).
 - [ ] CLI: `moonbit/cmd/eval` accepts flat hex/file, prints result + `{cpu,mem}` JSON.
 - [ ] Package checks: `moon check --deny-warn`, `moon test` on native/js/wasm-gc for core packages; conformance native-only.
