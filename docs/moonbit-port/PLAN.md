@@ -340,7 +340,7 @@ Tasks:
 **Goal:** exact step and startup costs, before builtins.
 
 Tasks:
-- [ ] `costs/model.mbt`: cost-model representation and V3/V4 defaults (generate `costs/v3_defaults.mbt` from `cardano-costmodels-ts`; do not hand-type 300 numbers).
+- [ ] `costs/model.mbt`: machine step costs and V3/V4 `cek*` defaults (generate `costs/machine_costs.mbt` from `cardano-costmodels-ts`; the full builtin cost model lands in Phase 5).
 - [ ] `costs/machine_costs.mbt`: map `cek*` parameters to per-tag `ExBudget`.
 - [ ] `machine/budget.mbt`: startup 100/100, slippage batching, `remaining`, `peek`, `spent`, out-of-budget behavior.
 - [ ] Tests: builtin-free fixtures with budgets; compare exact `{cpu, mem}` to the TS machine.

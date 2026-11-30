@@ -17,7 +17,7 @@ Update this file at the end of every phase. One row per phase. Keep evidence lin
 | 1 | Budget, sizes, errors | done | `9f67bec` | native/js/wasm-gc: 10/10 tests |
 | 2 | UPLC terms, builtin tags, flat + text decoders | done | `e4c3afc` | 991 fixtures accepted (55 parse errors, 212 eval failures, 724 parsed); 78/78 flat scripts |
 | 3 | CEK core without builtins | done | `5380990` | 35/35 builtin-free `term/` fixtures match; 26 native tests, 23 js/wasm-gc |
-| 4 | Machine costs + budget parity | todo | — | — |
+| 4 | Machine costs + budget parity | done | `15cb1d1` | 35/35 builtin-free fixtures: results + exact `{cpu, mem}` |
 | 5 | Builtins I: int/bytes/string/list/data | todo | — | — |
 | 6 | Builtins II: hashes/signatures | todo | — | — |
 | 7 | BLS12-381 decision + implementation | todo | — | — |
@@ -96,6 +96,10 @@ Append one entry per session/phase: date, phase, what changed, commands run, res
                      apply/force/constr/case, error-halts-immediately, discharge and
                      structural term equality. Gate: 35/35 builtin-free `term/` fixtures
                      match results; 26/26 native, 23/23 js/wasm-gc. Commit `5380990`.
+2026-11-30  Phase 4  Added `MachineCosts` generated from `cardano-costmodels-ts` V3
+                     `cek*` parameters, per-tag step counts, startup cost, and saturating
+                     budget totals. Gate: the same 35 fixtures match both results and
+                     exact `{cpu, mem}`; 26/26 native, 23/23 js/wasm-gc. Commit `15cb1d1`.
 ```
 
 ---
@@ -125,4 +129,5 @@ The TS side emits the same shape; the comparison script reports only mismatches.
 | 2026-11-30 | text parser | Some fixtures whose expected result is `parse error` are accepted (TS skips them too); acceptance is not asserted as rejection | expected |
 | 2026-11-30 | flat codec | Flat decoder only; no encoder yet, so no re-encode round-trip | deferred |
 | 2026-11-30 | machine builtins | Any applied/forced builtin returns `UnsupportedBuiltin`; partial-builtin arity/force semantics land with Phase 5 | expected |
+| 2026-11-30 | builtin costs | Phase 4 ports only the `cek*` machine step costs; the full builtin cost model and cost functions land with Phase 5 | expected |
 | 2026-11-30 | structural parity | Phase 3 compares discharged results on the 35 builtin-free `term/` fixtures; a fixture-wide structural hash comparison remains deferred | partial |
