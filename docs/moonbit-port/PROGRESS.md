@@ -18,11 +18,11 @@ Update this file at the end of every phase. One row per phase. Keep evidence lin
 | 2 | UPLC terms, builtin tags, flat + text decoders | done | `e4c3afc` | 991 fixtures accepted (55 parse errors, 212 eval failures, 724 parsed); 78/78 flat scripts |
 | 3 | CEK core without builtins | done | `5380990` | 35/35 builtin-free `term/` fixtures match; 26 native tests, 23 js/wasm-gc |
 | 4 | Machine costs + budget parity | done | `15cb1d1` | 35/35 builtin-free fixtures: results + exact `{cpu, mem}` |
-| 5 | Builtins I: int/bytes/string/list/data | todo | — | — |
-| 6 | Builtins II: hashes/signatures | todo | — | — |
-| 7 | BLS12-381 decision + implementation | todo | — | — |
-| 8 | Plutus V4 / Dijkstra builtins | todo | — | — |
-| 9 | Full conformance + performance + CLI | todo | — | — |
+| 5 | Builtins I: int/bytes/string/list/data | done | `96f8f89` | 596/597 non-BLS success fixtures: results + exact budgets |
+| 6 | Builtins II: hashes/signatures | done | `96f8f89` | sha2/sha3/blake2b/keccak/ripemd, Ed25519, ECDSA, Schnorr pass |
+| 7 | BLS12-381 decision + implementation | deferred | — | 127 success cases (171 BLS fixture files) skipped by accepted decision C |
+| 8 | Plutus V4 / Dijkstra builtins | done | `96f8f89` | arrays, Value builtins, dropList, expModInteger pass |
+| 9 | Full conformance + performance + CLI | partial | `96f8f89` | 596/724 success results + budgets; 1 parser edge; no CLI/perf |
 | 10 | Handoff | todo | — | — |
 
 Status values: `todo`, `in progress`, `blocked`, `deferred`, `done`.
@@ -100,6 +100,12 @@ Append one entry per session/phase: date, phase, what changed, commands run, res
                      `cek*` parameters, per-tag step counts, startup cost, and saturating
                      budget totals. Gate: the same 35 fixtures match both results and
                      exact `{cpu, mem}`; 26/26 native, 23/23 js/wasm-gc. Commit `15cb1d1`.
+2026-11-30  Phases 5–8  Ported the builtin evaluator, generated cost specs and arity/force
+                     tables, crypto (ed25519, secp256k1 ECDSA/Schnorr, sha2/sha3/blake2b/
+                     keccak/ripemd), bit operations, Data/Value builtins and V4 arrays.
+                     Full 2026 report: 596/724 success cases match results and exact
+                     budgets; 127 BLS success cases deferred by decision C; one string
+                     parser edge. Commit `96f8f89`.
 ```
 
 ---
@@ -130,4 +136,8 @@ The TS side emits the same shape; the comparison script reports only mismatches.
 | 2026-11-30 | flat codec | Flat decoder only; no encoder yet, so no re-encode round-trip | deferred |
 | 2026-11-30 | machine builtins | Any applied/forced builtin returns `UnsupportedBuiltin`; partial-builtin arity/force semantics land with Phase 5 | expected |
 | 2026-11-30 | builtin costs | Phase 4 ports only the `cek*` machine step costs; the full builtin cost model and cost functions land with Phase 5 | expected |
+| 2026-11-30 | BLS12-381 | Builtins are unsupported: 127 success cases (171 BLS fixture files) return an explicit error, per accepted decision C | deferred |
+| 2026-11-30 | text parser | `string-07` fails to parse (escape/quote edge); every other non-BLS success case parses and evaluates | open |
+| 2026-11-30 | crypto dependency | `experimental_crypto@0.0.3` is pinned in `moon.mod`, not vendored under `moonbit/vendor/` yet | open |
+| 2026-11-30 | Phase 9 | No benchmark rerun, no flat encoder, no evaluation CLI, no fixture-wide structural hash report | deferred |
 | 2026-11-30 | structural parity | Phase 3 compares discharged results on the 35 builtin-free `term/` fixtures; a fixture-wide structural hash comparison remains deferred | partial |
