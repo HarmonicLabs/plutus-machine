@@ -1,0 +1,106 @@
+# MoonBit Port — Progress Tracker
+
+**Experiment branch:** `experiment/moonbit-port`
+**Base:** `origin/main` `9440288` (`@harmoniclabs/plutus-machine` v3.1.0)
+**Start:** 2026-11-30
+**Rule:** no commits to `main`/`master`; no pushes without Mike's go.
+
+Update this file at the end of every phase. One row per phase. Keep evidence links/commands, not prose.
+
+---
+
+## Phase status
+
+| Phase | Scope | Status | Commit | Gate evidence |
+|---|---|---|---|---|
+| 0 | Toolchain, module scaffold, Selûne recon | in progress | — | MoonBit pin verified; Selûne doctor; `sqlite3.h` blocker |
+| 1 | Budget, sizes, errors | todo | — | — |
+| 2 | UPLC terms, builtin tags, flat + text decoders | todo | — | — |
+| 3 | CEK core without builtins | todo | — | — |
+| 4 | Machine costs + budget parity | todo | — | — |
+| 5 | Builtins I: int/bytes/string/list/data | todo | — | — |
+| 6 | Builtins II: hashes/signatures | todo | — | — |
+| 7 | BLS12-381 decision + implementation | todo | — | — |
+| 8 | Plutus V4 / Dijkstra builtins | todo | — | — |
+| 9 | Full conformance + performance + CLI | todo | — | — |
+| 10 | Handoff | todo | — | — |
+
+Status values: `todo`, `in progress`, `blocked`, `deferred`, `done`.
+
+---
+
+## Baseline (pre-port)
+
+- TS source LOC (non-test): **9,763**; tests: **2,764**.
+- Conformance 2026: **991** `.uplc` cases; **936** evaluated; **55** parse errors; **724** exact budgets.
+- Flat bench scripts: **79**.
+- TS machine baseline: `npm install` done (435 packages). No source changes.
+- Branch created from detached `origin/main`; `main`/`master` untouched.
+
+---
+
+## Environment
+
+| Item | Value | Verified |
+|---|---|---|
+| MoonBit | `moon 0.1.20261126 (ccd306a 2026-11-26)` | yes |
+| moonc | `v1.0.0-rc1+3c0520448 (2026-11-26)` | yes |
+| MoonBit core | pinned install in `~/.moon` | yes |
+| Selûne | `/media/bakon/data/Dev/HarmonicLabs/selune` HEAD `1c8219d` (v0.2.0) | yes |
+| Selûne Tier 0 | READY (moon/moonc match lock) | `./bin/selune doctor` |
+| Selûne Tier 1 | PARTIAL: node 22.23.2 (pin 26.13.1), bwrap 0.11.1 (pin 0.13.1), `libsqlite3-dev` missing, clang present | yes |
+| Selûne `agentic` | blocked at `cli_stub.c`: `sqlite3.h: No such file` | yes |
+| Selûne starter | `examples/hello-selune`: `moon check` clean, `moon test --target wasm-gc` 5/5 pass | yes |
+| MoonBit probes | enum + BigInt + Bytes test passed on native, js, wasm-gc | yes |
+| Crypto probes | `@crypto.sha256(b"abc")` vector passed; Ed25519 RFC 8032 vector 1 passed via `experimental_crypto` | yes |
+| MoonBit package search | no BLS12-381 pairing package found; `moon-zk` is BN254 only | yes |
+
+---
+
+## Decisions
+
+| # | Decision | Status | Notes |
+|---|---|---|---|
+| D1 | Port scope starts at UPLC + CEK + costs, not the whole `@harmoniclabs/cbor`/recording stack | proposed | See PLAN §3.7 |
+| D2 | `experimental_crypto` is acceptable only with differential tests and an explicit caveat | proposed | Needs Michele |
+| D3 | BLS12-381 strategy: pure / FFI / unsupported | **open** | Phase 7 gate |
+| D4 | Selûne Tier 1 setup on this host vs remote Tier-1 host | **open** | `libsqlite3-dev` install needs approval |
+| D5 | `evalAsync`/SourceMap/Recording out of first experiment | proposed | Revisit after Phase 9 |
+
+---
+
+## Work log
+
+Append one entry per session/phase: date, phase, what changed, commands run, result, next.
+
+```text
+2026-11-30  Phase 0  Recon only. Installed pinned MoonBit, cloned Selûne, ran doctor,
+                     probed MoonBit/BigInt/Bytes/crypto/Ed25519. Created branch
+                     experiment/moonbit-port and wrote PLAN.md/PROGRESS.md. No port code.
+```
+
+---
+
+## Differential oracle
+
+Planned output shape (one JSON object per fixture):
+
+```json
+{
+  "fixture": "builtin/semantics/...",
+  "result": "sha256:...",
+  "cpu": "123",
+  "mem": "45",
+  "status": "ok|error|parse_error"
+}
+```
+
+The TS side emits the same shape; the comparison script reports only mismatches. Do not claim parity without this report.
+
+---
+
+## Known divergences
+
+| Date | Area | Divergence | Status |
+|---|---|---|---|
+| — | — | none yet | — |
