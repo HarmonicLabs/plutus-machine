@@ -1,5 +1,6 @@
 import {
   "harmoniclabs/plutus_machine/core" @core,
   "harmoniclabs/plutus_machine/data" @data,
+  "harmoniclabs/plutus_machine/costs" @costs,
   "harmoniclabs/plutus_machine/uplc" @uplc,
 }

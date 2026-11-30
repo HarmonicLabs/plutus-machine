@@ -12,6 +12,8 @@ pub fn discharge_value(Value) -> @uplc.Term
 
 pub fn eval(@uplc.Term) -> Value
 
+pub fn eval_with_budget(@uplc.Term) -> EvalResult
+
 pub fn extend_env(Env, Value) -> Env
 
 pub fn lookup_env(Env, Int32) -> Value?
@@ -37,6 +39,13 @@ pub enum Env {
   Nil
   Cons(Value, Env)
 }
+
+pub struct EvalResult {
+  value : Value
+  budget : @core.ExBudget
+}
+pub fn EvalResult::budget(Self) -> @core.ExBudget
+pub fn EvalResult::value(Self) -> Value
 
 pub enum State {
   Compute(Context, Env, @uplc.Term)

@@ -33,6 +33,16 @@ pub fn ExBudget::clone(self : ExBudget) -> ExBudget {
 }
 
 ///|
+pub fn ExBudget::cpu(self : ExBudget) -> BigInt {
+  self.cpu
+}
+
+///|
+pub fn ExBudget::mem(self : ExBudget) -> BigInt {
+  self.mem
+}
+
+///|
 pub fn ExBudget::add(self : ExBudget, other : ExBudget) -> Unit {
   self.cpu = self.cpu + other.cpu
   self.mem = self.mem + other.mem

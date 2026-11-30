@@ -1,0 +1,23 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "harmoniclabs/plutus_machine/costs"
+
+import {
+  "harmoniclabs/plutus_machine/core",
+}
+
+// Values
+pub fn default_machine_costs() -> MachineCosts
+
+// Errors
+
+// Types and methods
+pub struct MachineCosts {
+  startup : @core.ExBudget
+  steps : Array[@core.ExBudget]
+}
+pub fn MachineCosts::startup(Self) -> @core.ExBudget
+pub fn MachineCosts::steps(Self) -> Array[@core.ExBudget]
+
+// Type aliases
+
+// Traits

@@ -61,6 +61,8 @@ pub struct ExBudget {
 }
 pub fn ExBudget::add(Self, Self) -> Unit
 pub fn ExBudget::clone(Self) -> Self
+pub fn ExBudget::cpu(Self) -> @bigint.BigInt
+pub fn ExBudget::mem(Self) -> @bigint.BigInt
 pub fn ExBudget::new(@bigint.BigInt, @bigint.BigInt) -> Self
 pub fn ExBudget::spent(Self, Self) -> Self
 pub fn ExBudget::sub(Self, Self) -> Unit

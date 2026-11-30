@@ -1,19 +1,90 @@
 ///|
+pub struct EvalResult {
+  value : Value
+  budget : @core.ExBudget
+}
+
+///|
+pub fn EvalResult::value(self : EvalResult) -> Value {
+  self.value
+}
+
+///|
+pub fn EvalResult::budget(self : EvalResult) -> @core.ExBudget {
+  self.budget
+}
+
+///|
+fn term_tag(term : @uplc.Term) -> Int {
+  match term {
+    @uplc.Term::Var(_) => 0
+    @uplc.Term::Delay(_) => 1
+    @uplc.Term::Lambda(_) => 2
+    @uplc.Term::Apply(_, _) => 3
+    @uplc.Term::Const(_) => 4
+    @uplc.Term::Force(_) => 5
+    @uplc.Term::Error => 6
+    @uplc.Term::Builtin(_) => 7
+    @uplc.Term::Constr(_, _) => 8
+    @uplc.Term::Case(_, _) => 9
+  }
+}
+
+///|
+fn spent_budget(
+  counts : Array[Int],
+  costs : @costs.MachineCosts,
+) -> @core.ExBudget {
+  let startup = costs.startup()
+  let step_costs = costs.steps()
+  let mut cpu = startup.cpu()
+  let mut mem = startup.mem()
+  for i in 0..<counts.length() {
+    let n = BigInt::from_int(counts[i])
+    cpu = cpu + n * step_costs[i].cpu()
+    mem = mem + n * step_costs[i].mem()
+  }
+  let max = @core.i64_max()
+  @core.ExBudget::new(
+    if cpu > max { max } else { cpu },
+    if mem > max { max } else { mem },
+  )
+}
+
+///|
 pub fn eval(term : @uplc.Term) -> Value {
+  eval_with_budget(term).value()
+}
+
+///|
+pub fn eval_with_budget(term : @uplc.Term) -> EvalResult {
+  let costs = @costs.default_machine_costs()
+  let counts : Array[Int] = [0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
   let mut state : State = State::Compute(Context::NoFrame, Env::Nil, term)
   while true {
     match state {
-      State::Compute(ctx, env, t) => state = compute(ctx, env, t)
+      State::Compute(ctx, env, t) => {
+        let tag = term_tag(t)
+        counts[tag] = counts[tag] + 1
+        state = compute(ctx, env, t)
+      }
       State::Return(ctx, value) => {
         match value {
-          Value::Error(_) => return value
+          Value::Error(_) => {
+            return { value: value, budget: spent_budget(counts, costs) }
+          }
           _ => state = return_compute(ctx, value)
         }
       }
-      State::Done(value) => return value
+      State::Done(value) => {
+        return { value: value, budget: spent_budget(counts, costs) }
+      }
     }
   }
-  Value::Error(@core.cek_other("machine: unreachable"))
+  {
+    value: Value::Error(@core.cek_other("machine: unreachable")),
+    budget: @core.ExBudget::zero(),
+  }
 }
 
 ///|
