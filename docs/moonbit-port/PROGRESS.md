@@ -14,7 +14,7 @@ Update this file at the end of every phase. One row per phase. Keep evidence lin
 | Phase | Scope | Status | Commit | Gate evidence |
 |---|---|---|---|---|
 | 0 | Toolchain, module scaffold, Selûne recon | done | `7e05d7c` | `moon check`/`moon test` 1/1; Selûne doctor; `sqlite3.h` blocker |
-| 1 | Budget, sizes, errors | todo | — | — |
+| 1 | Budget, sizes, errors | done | `9f67bec` | native/js/wasm-gc: 10/10 tests |
 | 2 | UPLC terms, builtin tags, flat + text decoders | todo | — | — |
 | 3 | CEK core without builtins | todo | — | — |
 | 4 | Machine costs + budget parity | todo | — | — |
@@ -52,6 +52,8 @@ Status values: `todo`, `in progress`, `blocked`, `deferred`, `done`.
 | Selûne `agentic` | blocked at `cli_stub.c`: `sqlite3.h: No such file` | yes |
 | Selûne starter | `examples/hello-selune`: `moon check` clean, `moon test --target wasm-gc` 5/5 pass | yes |
 | MoonBit probes | enum + BigInt + Bytes test passed on native, js, wasm-gc | yes |
+| Mutual recursion | `Env`/`Value` recursive enums compile and evaluate; no `immut.List` fallback needed | yes |
+| String sizing | `for c in "a😀b"` counts 3 code points; `String::length()` is 4 UTF-16 units | yes |
 | Crypto probes | `@crypto.sha256(b"abc")` vector passed; Ed25519 RFC 8032 vector 1 passed via `experimental_crypto` | yes |
 | MoonBit package search | no BLS12-381 pairing package found; `moon-zk` is BN254 only | yes |
 
@@ -81,6 +83,10 @@ Append one entry per session/phase: date, phase, what changed, commands run, res
                      `scripts/moonbit/test.sh`; gate passes (`moon check` clean,
                      `moon test --target native` 1/1). D2/D3 accepted; Selûne `agentic`
                      remains blocked on `sqlite3.h`. Commit `7e05d7c`.
+2026-11-30  Phase 1  Ported `ExBudget` (saturating `spent`), Plutus word sizes
+                     (`int`/bytes/string/data/list/pair/ledger Value), and `CekError`.
+                     Probed recursion: `Env`/`Value` mutual enums work; string iteration
+                     counts code points. Gate: 10/10 on native, js, wasm-gc. Commit `9f67bec`.
 ```
 
 ---
