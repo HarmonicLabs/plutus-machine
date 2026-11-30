@@ -245,19 +245,25 @@ What succeeded:
 - Built bubblewrap 0.13.1 to `~/.local/bwrap-0.13` using extracted `libcap-dev` and meson.
 - Created `/tmp/plutus-selune/repo`, copied the fixtures to `/tmp/plutus-selune/src/__tests__`, and preflighted it: **29/29 tests**, `596/596` budgets.
 
-Where it stopped:
-- `agentic find --name big_max` reached bwrap and failed with:
-  `bwrap: loopback: Failed RTM_NEWADDR: Operation not permitted`.
-- `unshare -Urn true` also fails. The host has:
-  `kernel.apparmor_restrict_unprivileged_userns = 1`.
-- No candidate was created and no `agentic validate` evidence exists.
+What was blocked, and how it was worked around:
+- `agentic find` reached bwrap 0.13.1 but failed with `loopback: Failed RTM_NEWADDR: Operation not permitted`; `unshare -Urn` also fails because the host has `kernel.apparmor_restrict_unprivileged_userns = 1`.
+- Selûne's bwrap command also lacks a `/lib64` symlink on this x86_64 host, so `/opt/moon/bin/moon` failed with ENOENT; a local bwrap wrapper adds `--symlink usr/lib64 /lib64`.
+- The bwrap `.mooncakes` overlay failed with permission/EOVERFLOW; the wrapper replaces `--overlay-src … --tmp-overlay …` with a writable `--bind`.
+- The operator approved option 3: a **privileged disposable Docker container** (`ubuntu:24.04`) with host toolchain/library mounts.
 
-Unblock options, in order:
-1. Root on this host: set `kernel.apparmor_restrict_unprivileged_userns=0` (or an AppArmor profile that allows bwrap), then rerun Phase 2.
-2. Run the same Selûne invocation on a Tier-1 host where unprivileged user/net namespaces are allowed.
-3. A privileged disposable container, only with explicit operator approval; not done here.
+Final result — `agentic validate` passed:
+- base: `rev:cdccc4a31b14afe354acf56ad082e9640830cbad`
+- candidate: `cand:sha256:b0f9818553f2cf47`
+- validation handle: `hnd:val:1cc0fde895438277`
+- state: **`completed`**
+- integrity gate: **passed** (29 base tests / 29 candidate tests)
+- `whole_program_check`: **passed** (`ev:sha256:4bc0435f0e00681e8137c1cc822d2aa3095935e5600ea2839d3a2486fe9c96f5`)
+- `unit_tests`: **passed** (`ev:sha256:6e4468cfce0c2a0e46df0ac61eacb7df6125f65f1b1d322dffc9f55aaffe099d`)
+- `integrity_gate` evidence: `ev:sha256:1369983b7c7ef8d09ef5dbc490049edcacc9ed8659e90f893a5e610242b0f187`
+- scoped test packages: `conformance`, `core`, `costs`, `data`, `machine`, `uplc`
+- validation compute: 63.8 s
 
-Do not treat the isolated preflight as Selûne evidence. It proves the candidate tree is green, not that `agentic validate` passed.
+Caveats: this is the isolated validation harness, not the real port repo root; the privileged container and the bwrap wrapper are local execution aids. No `agentic commit`, no branch movement, no push.
 
 ## Success criteria
 
