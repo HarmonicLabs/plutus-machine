@@ -30,5 +30,6 @@ pub enum Data {
 }
 
 // Type aliases
+pub type LedgerValue = Array[(Bytes, Array[(Bytes, @bigint.BigInt)])]
 
 // Traits

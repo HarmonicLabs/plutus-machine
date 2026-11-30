@@ -68,6 +68,5 @@ pub fn ExBudget::unlimited() -> Self
 pub fn ExBudget::zero() -> Self
 
 // Type aliases
-pub type LedgerValue = Array[(Bytes, Array[(Bytes, @bigint.BigInt)])]
 
 // Traits

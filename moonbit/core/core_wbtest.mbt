@@ -90,7 +90,7 @@ test "list and pair sizes" {
 
 ///|
 test "ledger value sizes" {
-  let value : LedgerValue = [
+  let value : @data.LedgerValue = [
     (b"policy-a", [(b"a", 1N), (b"b", 2N)]),
     (b"policy-b", [(b"c", 3N)]),
   ]

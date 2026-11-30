@@ -1,4 +1,8 @@
 ///|
+/// A ledger `Value`: an array of policies, each with its token entries.
+pub type LedgerValue = Array[(Bytes, Array[(Bytes, BigInt)])]
+
+///|
 /// Plutus `Data` tree. The CBOR encoder/decoder lands in the data phase.
 pub enum Data {
   Constr(BigInt, Array[Data])

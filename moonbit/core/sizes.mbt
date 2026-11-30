@@ -1,8 +1,4 @@
 ///|
-/// A ledger `Value`: an array of policies, each with its token entries.
-pub type LedgerValue = Array[(Bytes, Array[(Bytes, BigInt)])]
-
-///|
 /// Plutus sizes are counted in 64-bit words, not bytes.
 /// `intToSize` in `BnCEK.ts`: 1 for zero, else floor(log2 |n|) / 64 + 1.
 pub fn int_to_size(n : BigInt) -> BigInt {
@@ -140,7 +136,7 @@ pub fn pair_to_size(fst : BigInt, snd : BigInt) -> BigInt {
 
 ///|
 /// Total token entries across all policies (`ledgerValueSizeExMem`).
-pub fn ledger_value_size_ex_mem(value : LedgerValue) -> BigInt {
+pub fn ledger_value_size_ex_mem(value : @data.LedgerValue) -> BigInt {
   let mut size = 0
   for (_, tokens) in value {
     size = size + tokens.length()
@@ -151,7 +147,7 @@ pub fn ledger_value_size_ex_mem(value : LedgerValue) -> BigInt {
 ///|
 /// `floor(log2(policies)) + 1 + floor(log2(max tokens per policy)) + 1`,
 /// 0 for an empty value (`ledgerValueMaxDepth`).
-pub fn ledger_value_max_depth(value : LedgerValue) -> BigInt {
+pub fn ledger_value_max_depth(value : @data.LedgerValue) -> BigInt {
   let outer_len = value.length()
   let mut max_inner = 0
   for (_, tokens) in value {

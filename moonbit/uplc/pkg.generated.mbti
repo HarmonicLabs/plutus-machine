@@ -1,0 +1,245 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "harmoniclabs/plutus_machine/uplc"
+
+import {
+  "harmoniclabs/plutus_machine/data",
+  "moonbitlang/core/bigint",
+}
+
+// Values
+pub fn builtin_tag_from_number(Int32) -> BuiltinTag?
+
+pub fn builtin_tag_from_string(String) -> BuiltinTag?
+
+pub fn builtin_tag_number(BuiltinTag) -> Int32
+
+pub fn builtin_tag_to_string(BuiltinTag) -> String
+
+pub fn const_t_array_of(Array[ConstTyTag]) -> Array[ConstTyTag]
+
+pub fn const_t_bls_g1() -> Array[ConstTyTag]
+
+pub fn const_t_bls_g2() -> Array[ConstTyTag]
+
+pub fn const_t_bls_ml() -> Array[ConstTyTag]
+
+pub fn const_t_bool() -> Array[ConstTyTag]
+
+pub fn const_t_bytestring() -> Array[ConstTyTag]
+
+pub fn const_t_data() -> Array[ConstTyTag]
+
+pub fn const_t_int() -> Array[ConstTyTag]
+
+pub fn const_t_list_of(Array[ConstTyTag]) -> Array[ConstTyTag]
+
+pub fn const_t_pair_of(Array[ConstTyTag], Array[ConstTyTag]) -> Array[ConstTyTag]
+
+pub fn const_t_string() -> Array[ConstTyTag]
+
+pub fn const_t_unit() -> Array[ConstTyTag]
+
+pub fn const_t_value() -> Array[ConstTyTag]
+
+pub fn const_ty_tag_from_number(Int32) -> ConstTyTag?
+
+pub fn const_ty_tag_number(ConstTyTag) -> Int32
+
+pub fn const_type_arg(Array[ConstTyTag], Int32) -> Array[ConstTyTag]
+
+pub fn const_type_array_arg(Array[ConstTyTag]) -> Array[ConstTyTag]
+
+pub fn const_type_eq(Array[ConstTyTag], Array[ConstTyTag]) -> Bool
+
+pub fn const_type_list_arg(Array[ConstTyTag]) -> Array[ConstTyTag]
+
+pub fn const_type_pair_first(Array[ConstTyTag]) -> Array[ConstTyTag]
+
+pub fn const_type_pair_second(Array[ConstTyTag]) -> Array[ConstTyTag]
+
+pub fn const_value_bls_ml(Bytes) -> ConstValue
+
+pub fn data_from_cbor(Bytes) -> @data.Data raise UplcError
+
+pub fn default_uplc_version() -> UPLCVersion
+
+pub fn is_well_formed_const_type(Array[ConstTyTag]) -> Bool
+
+pub fn parse_uplc_flat(Bytes) -> (UPLCVersion, Term) raise UplcError
+
+pub fn parse_uplc_text(String) -> (UPLCVersion, Term) raise UplcError
+
+// Errors
+pub suberror UplcError {
+  UplcError(String)
+}
+
+// Types and methods
+pub enum BuiltinTag {
+  AddInteger
+  SubtractInteger
+  MultiplyInteger
+  DivideInteger
+  QuotientInteger
+  RemainderInteger
+  ModInteger
+  EqualsInteger
+  LessThanInteger
+  LessThanEqualInteger
+  AppendByteString
+  ConsByteString
+  SliceByteString
+  LengthOfByteString
+  IndexByteString
+  EqualsByteString
+  LessThanByteString
+  LessThanEqualsByteString
+  Sha2256
+  Sha3256
+  Blake2b256
+  VerifyEd25519Signature
+  AppendString
+  EqualsString
+  EncodeUtf8
+  DecodeUtf8
+  IfThenElse
+  ChooseUnit
+  Trace
+  FstPair
+  SndPair
+  ChooseList
+  MkCons
+  HeadList
+  TailList
+  NullList
+  ChooseData
+  ConstrData
+  MapData
+  ListData
+  IData
+  BData
+  UnConstrData
+  UnMapData
+  UnListData
+  UnIData
+  UnBData
+  EqualsData
+  MkPairData
+  MkNilData
+  MkNilPairData
+  SerialiseData
+  VerifyEcdsaSecp256k1Signature
+  VerifySchnorrSecp256k1Signature
+  Bls12381G1Add
+  Bls12381G1Neg
+  Bls12381G1ScalarMul
+  Bls12381G1Equal
+  Bls12381G1Compress
+  Bls12381G1Uncompress
+  Bls12381G1HashToGroup
+  Bls12381G2Add
+  Bls12381G2Neg
+  Bls12381G2ScalarMul
+  Bls12381G2Equal
+  Bls12381G2Compress
+  Bls12381G2Uncompress
+  Bls12381G2HashToGroup
+  Bls12381MillerLoop
+  Bls12381MulMlResult
+  Bls12381FinalVerify
+  Keccak256
+  Blake2b224
+  IntegerToByteString
+  ByteStringToInteger
+  AndByteString
+  OrByteString
+  XorByteString
+  ComplementByteString
+  ReadBit
+  WriteBits
+  ReplicateByte
+  ShiftByteString
+  RotateByteString
+  CountSetBits
+  FindFirstSetBit
+  Ripemd160
+  ExpModInteger
+  DropList
+  LengthOfArray
+  ListToArray
+  IndexArray
+  Bls12381G1MultiScalarMul
+  Bls12381G2MultiScalarMul
+  InsertCoin
+  LookupCoin
+  UnionValue
+  ValueContains
+  ValueData
+  UnValueData
+  ScaleValue
+}
+
+#derive(Eq)
+pub enum ConstTyTag {
+  Int
+  ByteStr
+  Str
+  Unit
+  Bool
+  List
+  Pair
+  Data
+  BlsG1
+  BlsG2
+  BlsMl
+  Value
+  Array
+}
+
+pub enum ConstValue {
+  Int(@bigint.BigInt)
+  ByteStr(Bytes)
+  Str(String)
+  Unit
+  Bool(Bool)
+  List(Array[ConstValue])
+  Pair(ConstValue, ConstValue)
+  Data(@data.Data)
+  BlsG1(Bytes)
+  BlsG2(Bytes)
+  BlsMl(Bytes)
+  Array(Array[ConstValue])
+  Value(Array[(Bytes, Array[(Bytes, @bigint.BigInt)])])
+}
+
+pub struct Constant {
+  ty : Array[ConstTyTag]
+  value : ConstValue
+}
+
+pub enum Term {
+  Var(Int32)
+  Const(Constant)
+  Lambda(Term)
+  Apply(Term, Term)
+  Delay(Term)
+  Force(Term)
+  Builtin(BuiltinTag)
+  Constr(@bigint.BigInt, Array[Term])
+  Case(Term, Array[Term])
+  Error
+}
+
+pub struct UPLCVersion {
+  major : Int32
+  minor : Int32
+  patch : Int32
+}
+pub fn UPLCVersion::is_v3_friendly(Self) -> Bool
+pub fn UPLCVersion::new(Int32, Int32, Int32) -> Self
+pub fn UPLCVersion::to_string(Self) -> String
+
+// Type aliases
+pub type ConstType = Array[ConstTyTag]
+
+// Traits
