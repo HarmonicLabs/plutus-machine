@@ -16,7 +16,7 @@ Update this file at the end of every phase. One row per phase. Keep evidence lin
 | 0 | Toolchain, module scaffold, Selûne recon | done | `7e05d7c` | `moon check`/`moon test` 1/1; Selûne doctor; `sqlite3.h` blocker |
 | 1 | Budget, sizes, errors | done | `9f67bec` | native/js/wasm-gc: 10/10 tests |
 | 2 | UPLC terms, builtin tags, flat + text decoders | done | `e4c3afc` | 991 fixtures accepted (55 parse errors, 212 eval failures, 724 parsed); 78/78 flat scripts |
-| 3 | CEK core without builtins | todo | — | — |
+| 3 | CEK core without builtins | done | `5380990` | 35/35 builtin-free `term/` fixtures match; 26 native tests, 23 js/wasm-gc |
 | 4 | Machine costs + budget parity | todo | — | — |
 | 5 | Builtins I: int/bytes/string/list/data | todo | — | — |
 | 6 | Builtins II: hashes/signatures | todo | — | — |
@@ -92,6 +92,10 @@ Append one entry per session/phase: date, phase, what changed, commands run, res
                      normalization, BLS bytes). Gate: 991 fixtures accepted (55 parse
                      errors, 212 eval failures, 724 parsed), 78/78 flat scripts decode,
                      19/19 tests on native (17 on js/wasm-gc). Commit `e4c3afc`.
+2026-11-30  Phase 3  Ported the CEK core: `Value`/`Env`, seven frames, Compute/Return/Done,
+                     apply/force/constr/case, error-halts-immediately, discharge and
+                     structural term equality. Gate: 35/35 builtin-free `term/` fixtures
+                     match results; 26/26 native, 23/23 js/wasm-gc. Commit `5380990`.
 ```
 
 ---
@@ -120,4 +124,5 @@ The TS side emits the same shape; the comparison script reports only mismatches.
 |---|---|---|---|
 | 2026-11-30 | text parser | Some fixtures whose expected result is `parse error` are accepted (TS skips them too); acceptance is not asserted as rejection | expected |
 | 2026-11-30 | flat codec | Flat decoder only; no encoder yet, so no re-encode round-trip | deferred |
-| 2026-11-30 | structural parity | Fixture acceptance + inline term tests; full TS-vs-MoonBit term hash comparison deferred to the Phase 3 value/discharge harness | deferred |
+| 2026-11-30 | machine builtins | Any applied/forced builtin returns `UnsupportedBuiltin`; partial-builtin arity/force semantics land with Phase 5 | expected |
+| 2026-11-30 | structural parity | Phase 3 compares discharged results on the 35 builtin-free `term/` fixtures; a fixture-wide structural hash comparison remains deferred | partial |
