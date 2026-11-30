@@ -237,6 +237,28 @@ Steps:
 
 ---
 
+## Execution result — 2026-11-30
+
+What succeeded:
+- Extracted `libsqlite3-dev` 3.46.1 to `~/.local/sqlite3-dev` (no sudo available; `sudo -n` returns `interactive authentication is required`).
+- Built Selûne `agentic` successfully with `C_INCLUDE_PATH`/`LIBRARY_PATH` pointing at that extraction.
+- Built bubblewrap 0.13.1 to `~/.local/bwrap-0.13` using extracted `libcap-dev` and meson.
+- Created `/tmp/plutus-selune/repo`, copied the fixtures to `/tmp/plutus-selune/src/__tests__`, and preflighted it: **29/29 tests**, `596/596` budgets.
+
+Where it stopped:
+- `agentic find --name big_max` reached bwrap and failed with:
+  `bwrap: loopback: Failed RTM_NEWADDR: Operation not permitted`.
+- `unshare -Urn true` also fails. The host has:
+  `kernel.apparmor_restrict_unprivileged_userns = 1`.
+- No candidate was created and no `agentic validate` evidence exists.
+
+Unblock options, in order:
+1. Root on this host: set `kernel.apparmor_restrict_unprivileged_userns=0` (or an AppArmor profile that allows bwrap), then rerun Phase 2.
+2. Run the same Selûne invocation on a Tier-1 host where unprivileged user/net namespaces are allowed.
+3. A privileged disposable container, only with explicit operator approval; not done here.
+
+Do not treat the isolated preflight as Selûne evidence. It proves the candidate tree is green, not that `agentic validate` passed.
+
 ## Success criteria
 
 - `sqlite3.h` resolves and `agentic --help` runs.
