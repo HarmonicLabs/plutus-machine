@@ -39,3 +39,53 @@ pub enum Term {
   Case(Term, Array[Term])
   Error
 }
+
+///|
+pub fn term_var(dbn : Int) -> Term {
+  Var(dbn)
+}
+
+///|
+pub fn term_const(c : Constant) -> Term {
+  Const(c)
+}
+
+///|
+pub fn term_lambda(body : Term) -> Term {
+  Lambda(body)
+}
+
+///|
+pub fn term_apply(func : Term, arg : Term) -> Term {
+  Apply(func, arg)
+}
+
+///|
+pub fn term_delay(term : Term) -> Term {
+  Delay(term)
+}
+
+///|
+pub fn term_force(term : Term) -> Term {
+  Force(term)
+}
+
+///|
+pub fn term_builtin(tag : BuiltinTag) -> Term {
+  Builtin(tag)
+}
+
+///|
+pub fn term_constr(index : BigInt, fields : Array[Term]) -> Term {
+  Constr(index, fields)
+}
+
+///|
+pub fn term_case(scrutinee : Term, continuations : Array[Term]) -> Term {
+  Case(scrutinee, continuations)
+}
+
+///|
+pub fn term_error() -> Term {
+  Error
+}

@@ -1,0 +1,58 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "harmoniclabs/plutus_machine/machine"
+
+import {
+  "harmoniclabs/plutus_machine/core",
+  "harmoniclabs/plutus_machine/uplc",
+  "moonbitlang/core/bigint",
+}
+
+// Values
+pub fn discharge_value(Value) -> @uplc.Term
+
+pub fn eval(@uplc.Term) -> Value
+
+pub fn extend_env(Env, Value) -> Env
+
+pub fn lookup_env(Env, Int32) -> Value?
+
+pub fn term_eq(@uplc.Term, @uplc.Term) -> Bool
+
+pub fn transfer_arg_stack(Array[Value], Context) -> Context
+
+// Errors
+
+// Types and methods
+pub enum Context {
+  NoFrame
+  FrameAwaitArg(Value, Context)
+  FrameAwaitFunTerm(@uplc.Term, Env, Context)
+  FrameAwaitFunValue(Value, Context)
+  FrameForce(Context)
+  FrameConstr(@bigint.BigInt, Array[@uplc.Term], Array[Value], Env, Context)
+  FrameCases(Env, Array[@uplc.Term], Context)
+}
+
+pub enum Env {
+  Nil
+  Cons(Value, Env)
+}
+
+pub enum State {
+  Compute(Context, Env, @uplc.Term)
+  Return(Context, Value)
+  Done(Value)
+}
+
+pub enum Value {
+  Const(@uplc.Constant)
+  Lambda(@uplc.Term, Env)
+  Delay(@uplc.Term, Env)
+  Constr(@bigint.BigInt, Array[Value])
+  PartialBuiltin(@uplc.BuiltinTag, Array[Value], Int32)
+  Error(@core.CekError)
+}
+
+// Type aliases
+
+// Traits

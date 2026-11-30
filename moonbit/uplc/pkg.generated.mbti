@@ -57,7 +57,29 @@ pub fn const_type_pair_first(Array[ConstTyTag]) -> Array[ConstTyTag]
 
 pub fn const_type_pair_second(Array[ConstTyTag]) -> Array[ConstTyTag]
 
+pub fn const_value_array(Array[ConstValue]) -> ConstValue
+
 pub fn const_value_bls_ml(Bytes) -> ConstValue
+
+pub fn const_value_bool(Bool) -> ConstValue
+
+pub fn const_value_bytes(Bytes) -> ConstValue
+
+pub fn const_value_data(@data.Data) -> ConstValue
+
+pub fn const_value_int(@bigint.BigInt) -> ConstValue
+
+pub fn const_value_ledger(Array[(Bytes, Array[(Bytes, @bigint.BigInt)])]) -> ConstValue
+
+pub fn const_value_list(Array[ConstValue]) -> ConstValue
+
+pub fn const_value_pair(ConstValue, ConstValue) -> ConstValue
+
+pub fn const_value_str(String) -> ConstValue
+
+pub fn const_value_unit() -> ConstValue
+
+pub fn constant(Array[ConstTyTag], ConstValue) -> Constant
 
 pub fn data_from_cbor(Bytes) -> @data.Data raise UplcError
 
@@ -69,12 +91,33 @@ pub fn parse_uplc_flat(Bytes) -> (UPLCVersion, Term) raise UplcError
 
 pub fn parse_uplc_text(String) -> (UPLCVersion, Term) raise UplcError
 
+pub fn term_apply(Term, Term) -> Term
+
+pub fn term_builtin(BuiltinTag) -> Term
+
+pub fn term_case(Term, Array[Term]) -> Term
+
+pub fn term_const(Constant) -> Term
+
+pub fn term_constr(@bigint.BigInt, Array[Term]) -> Term
+
+pub fn term_delay(Term) -> Term
+
+pub fn term_error() -> Term
+
+pub fn term_force(Term) -> Term
+
+pub fn term_lambda(Term) -> Term
+
+pub fn term_var(Int32) -> Term
+
 // Errors
 pub suberror UplcError {
   UplcError(String)
 }
 
 // Types and methods
+#derive(Eq)
 pub enum BuiltinTag {
   AddInteger
   SubtractInteger
@@ -216,6 +259,8 @@ pub struct Constant {
   ty : Array[ConstTyTag]
   value : ConstValue
 }
+pub fn Constant::ty(Self) -> Array[ConstTyTag]
+pub fn Constant::value(Self) -> ConstValue
 
 pub enum Term {
   Var(Int32)

@@ -1,5 +1,6 @@
 ///|
 /// UPLC builtin tags. Numeric values are the flat-encoding tags.
+#derive(Eq)
 pub enum BuiltinTag {
   AddInteger
   SubtractInteger
