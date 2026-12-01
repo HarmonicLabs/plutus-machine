@@ -26,15 +26,16 @@ Selûne is now operating on the actual repository tree, not an isolated copy. Th
 
 ## B1 — Core (first real replay)
 
-Target: `moonbit-selune/core/` — `ExBudget`, size functions, `CekError`.
+**Status:** blocked at Selûne `unit_tests` evidence.
 
-Order:
-1. Create the package's function stubs through a Selûne candidate (or scaffold empty signatures once, then typed edits).
-2. `agentic propose` for each body group: budget struct/methods, sizes, errors.
-3. `agentic validate` on each candidate; require integrity/check/test passed.
-4. `agentic commit` to `experiment/selune-replay`; record candidate/evidence ids.
+Candidate `cand:sha256:53894e9739555dda` adds `data` + `core` (budget, errors, sizes, 9 tests) through five `ReplaceFileRegion` operations.
+- integrity gate: passed (candidate inventory 9)
+- `whole_program_check`: passed
+- candidate tree `moon test`: 9/9 **passed**
+- exact captured bwrap unit-test command: 9/9 **passed**
+- Selûne `unit_tests` evidence: **failed**, so the candidate was not committed.
 
-Gate: 10/10 native tests from the oracle's core suite, exact vectors, no direct edits under `moonbit-selune/core/`.
+Next fix: make the replay module a **root MoonBit module** for the Selûne repo (instead of a workspace member), or align the test-name normalization with the `moonbit-selune/core` package path. Do not bypass the failed evidence.
 
 ---
 
