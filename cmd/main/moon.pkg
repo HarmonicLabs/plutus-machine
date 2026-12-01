@@ -1,0 +1,9 @@
+pkgtype(kind: "executable")
+
+import {
+  "harmoniclabs/plutus_machine/machine" @machine,
+  "harmoniclabs/plutus_machine/uplc" @uplc,
+  "moonbitlang/core/env" @env,
+  "moonbitlang/core/encoding/hex" @hex,
+  "moonbitlang/x/fs" @fs,
+}

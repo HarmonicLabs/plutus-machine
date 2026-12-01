@@ -13,6 +13,7 @@ costs/         machine and builtin cost models
 machine/       CEK machine, builtins, BLS12-381 FFI
 conformance/   fixture and budget tests
 testdata/      Plutus 2026 conformance fixtures and flat scripts
+cmd/main/      evaluation CLI
 ```
 
 `machine/native/blst/` vendors the portable C BLS12-381 implementation under
@@ -28,6 +29,17 @@ moon test --target native --deny-warn
 ```
 
 `./scripts/test.sh` runs both from the repository root.
+
+## CLI
+
+```bash
+moon run cmd/main -- eval path/to/script.uplc
+moon run cmd/main -- eval path/to/script.flat
+```
+
+The first line is the discharged result kind/value; the second is the exact
+`{cpu, mem}` budget. `--text` and `--flat` override extension detection.
+Exit codes: `0` success, `1` machine error, `2` usage/read/parse error.
 
 ## Conformance
 
