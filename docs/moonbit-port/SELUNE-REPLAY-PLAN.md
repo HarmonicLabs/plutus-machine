@@ -110,7 +110,9 @@ Final gate evidence:
 - tests `ev:sha256:e735cbd09047a9fe28977c04bc32e0bab1cf35c5584cd99aa035da1f715271f9`
 - landing `land:sha256:2c135297b24a002e`
 
-Results: **596/597 non-BLS fixtures** match results and exact budgets; 127 BLS success cases remain deferred by decision C; `string-07` remains the one non-BLS parser edge. Post-landing `moon test --target native`: **28/28**.
+Results: **597/597 non-BLS fixtures** match results and exact budgets; 127 BLS success cases remain deferred by decision C. Post-landing `moon test --target native`: **28/28**.
+
+String-07 was fixed separately: candidate `cand:sha256:778c2a70e4bf8fd9`, validation `hnd:val:4d6560da8b99bc3c`, revision `5d7efae`, landing `land:sha256:ba724d74490d4117`. The bug was in the conformance harness: `strip_comments` removed `--` inside a string literal. It now strips only lines whose first non-space is `--`. Non-BLS coverage is 597/597.
 
 ## B6 — Conformance harness
 
