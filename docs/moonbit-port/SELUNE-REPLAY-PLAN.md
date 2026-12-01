@@ -63,9 +63,25 @@ First candidate `cand:sha256:1af5e3f05220bf23` failed compile (`unused mut`) and
 
 ## B3 — UPLC
 
-Target: `moonbit-selune/uplc/` — terms, constants, 101 builtin tags, flat decoder, text parser.
+**Status:** done through Selûne.
 
-Gate: 991 fixture parses, 78 flat decodes.
+Landed in four candidates:
+1. `cand:sha256:f04d55b44524deda` — terms, constants, 101 builtin tags, arity/forces; revision `7c1f423`; 13 tests. Validation `hnd:val:aa2d0b60e503316a`, completed.
+2. `cand:sha256:359e19b0de6f3e1d` — `UplcError` + flat decoder using `data_from_cbor`; revision `74807dc`; validation `hnd:val:c06e8022d65ef863`, completed.
+3. `cand:sha256:2cee63b16f83dda2` — text parser; revision `ea0f887`; 15 tests; validation `hnd:val:fbe8b96474b7fdbf`, completed.
+4. `cand:sha256:7db52629de2e4c7c` — conformance gate; revision `e7cca73`; validation `hnd:val:1a75d0a3734c06a0`, completed.
+
+Gate evidence for the final candidate:
+`ev:sha256:8f6396c808609709ccf3ec30eea6da70e0b4577f2670c349aa700c0232451cb6` (integrity),
+`ev:sha256:a3711cbcac428a27398b96dea73f84d890c5df9b861c7878195a27dbc0c8ae16` (check),
+`ev:sha256:d66f3cac0b419ded7b75d044752ca1feb752a24b5c2a8b20fd915562e1a5a407` (tests).
+
+- `all conformance fixtures parse`: 991 files, 724 success, 55 parse errors, 212 evaluation failures.
+- `all flat bench scripts decode`: 78/78.
+- Post-landing `moon test --target native`: **17/17**.
+- Landing id: `land:sha256:a779ebf059445761`.
+
+The `conformance` package needed `moonbitlang/x@0.5.9` added to the replay module and a root `.mooncakes` cache for the Selûne sandbox.
 
 ## B4 — Costs
 
