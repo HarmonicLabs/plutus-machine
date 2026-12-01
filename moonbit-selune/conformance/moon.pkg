@@ -1,0 +1,6 @@
+supported_targets = "native"
+
+import {
+  "harmoniclabs/plutus_machine_selune/uplc" @uplc,
+  "moonbitlang/x/fs" @fs,
+} for "wbtest"
