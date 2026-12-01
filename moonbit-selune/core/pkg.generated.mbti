@@ -1,0 +1,13 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "harmoniclabs/plutus_machine_selune/core"
+
+// Values
+pub fn replay_module() -> String
+
+// Errors
+
+// Types and methods
+
+// Type aliases
+
+// Traits

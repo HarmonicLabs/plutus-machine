@@ -1,0 +1,7 @@
+name = "harmoniclabs/plutus_machine_selune"
+
+version = "0.1.0"
+
+preferred_target = "native"
+
+description = "Selûne-authored replay of @harmoniclabs/plutus-machine"
