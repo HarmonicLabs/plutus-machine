@@ -12,7 +12,7 @@ extern "c" fn bls_g1_mul(a : Bytes, s : Bytes, out : FixedArray[Byte]) -> Int = 
 extern "c" fn bls_g1_equal(a : Bytes, b : Bytes) -> Int = "mb_bls_g1_equal"
 ///|
 #borrow(msg, dst, out)
-extern "c" fn bls_g1_hash(msg : Bytes, dst : Bytes, out : FixedArray[Byte]) -> Int = "mb_bls_g1_hash"
+extern "c" fn bls_g1_hash(msg : Bytes, mlen : Int, dst : Bytes, dlen : Int, out : FixedArray[Byte]) -> Int = "mb_bls_g1_hash"
 ///|
 #borrow(a, out)
 extern "c" fn bls_g1_canon(a : Bytes, out : FixedArray[Byte]) -> Int = "mb_bls_g1_canon"
@@ -33,7 +33,7 @@ extern "c" fn bls_g2_mul(a : Bytes, s : Bytes, out : FixedArray[Byte]) -> Int = 
 extern "c" fn bls_g2_equal(a : Bytes, b : Bytes) -> Int = "mb_bls_g2_equal"
 ///|
 #borrow(msg, dst, out)
-extern "c" fn bls_g2_hash(msg : Bytes, dst : Bytes, out : FixedArray[Byte]) -> Int = "mb_bls_g2_hash"
+extern "c" fn bls_g2_hash(msg : Bytes, mlen : Int, dst : Bytes, dlen : Int, out : FixedArray[Byte]) -> Int = "mb_bls_g2_hash"
 ///|
 #borrow(a, out)
 extern "c" fn bls_g2_canon(a : Bytes, out : FixedArray[Byte]) -> Int = "mb_bls_g2_canon"

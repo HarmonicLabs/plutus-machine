@@ -478,6 +478,18 @@ fn charge_builtin(
         }
       }
     }
+    @uplc.BuiltinTag::Bls12381G1MultiScalarMul | @uplc.BuiltinTag::Bls12381G2MultiScalarMul => {
+      if args.length() == 2 {
+        match as_list(args[0]) {
+          Some((_, scalars)) => x = BigInt::from_int(scalars.length())
+          None => ()
+        }
+        match as_list(args[1]) {
+          Some((_, points)) => y = BigInt::from_int(points.length())
+          None => ()
+        }
+      }
+    }
     @uplc.BuiltinTag::ScaleValue => {
       if args.length() == 2 {
         match as_int(args[0]) {

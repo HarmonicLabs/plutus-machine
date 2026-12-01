@@ -187,20 +187,29 @@ fn eval_bls(tag : @uplc.BuiltinTag, args : Array[Value]) -> Value? {
         _ => Some(v_err("bls12_381_G1_equal :: invalid arguments"))
       }
     }
-    @uplc.BuiltinTag::Bls12381G1Compress | @uplc.BuiltinTag::Bls12381G1Uncompress => {
+    @uplc.BuiltinTag::Bls12381G1Compress => {
       match as_bls_g1(args[0]) {
         Some(a) => {
           let out = bls_out48()
-          if bls_g1_canon(a, out) == 0 { Some(v_bls_g1(Bytes::from_array(out[:]))) } else { Some(v_err("bls12_381_G1 :: invalid point")) }
+          if bls_g1_canon(a, out) == 0 { Some(v_bytes(Bytes::from_array(out[:]))) } else { Some(v_err("bls12_381_G1_compress :: invalid point")) }
         }
-        None => Some(v_err("bls12_381_G1 :: invalid argument"))
+        None => Some(v_err("bls12_381_G1_compress :: invalid argument"))
+      }
+    }
+    @uplc.BuiltinTag::Bls12381G1Uncompress => {
+      match as_bytes(args[0]) {
+        Some(a) => {
+          let out = bls_out48()
+          if bls_g1_canon(a, out) == 0 { Some(v_bls_g1(Bytes::from_array(out[:]))) } else { Some(v_err("bls12_381_G1_uncompress :: invalid point")) }
+        }
+        None => Some(v_err("bls12_381_G1_uncompress :: invalid argument"))
       }
     }
     @uplc.BuiltinTag::Bls12381G1HashToGroup => {
       match (as_bytes(args[0]), as_bytes(args[1])) {
         (Some(msg), Some(dst)) => {
           let out = bls_out48()
-          if bls_g1_hash(msg, dst, out) == 0 { Some(v_bls_g1(Bytes::from_array(out[:]))) } else { Some(v_err("bls12_381_G1_hashToGroup :: failed")) }
+          if bls_g1_hash(msg, msg.length(), dst, dst.length(), out) == 0 { Some(v_bls_g1(Bytes::from_array(out[:]))) } else { Some(v_err("bls12_381_G1_hashToGroup :: failed")) }
         }
         _ => Some(v_err("bls12_381_G1_hashToGroup :: invalid arguments"))
       }
@@ -241,20 +250,29 @@ fn eval_bls(tag : @uplc.BuiltinTag, args : Array[Value]) -> Value? {
         _ => Some(v_err("bls12_381_G2_equal :: invalid arguments"))
       }
     }
-    @uplc.BuiltinTag::Bls12381G2Compress | @uplc.BuiltinTag::Bls12381G2Uncompress => {
+    @uplc.BuiltinTag::Bls12381G2Compress => {
       match as_bls_g2(args[0]) {
         Some(a) => {
           let out = bls_out96()
-          if bls_g2_canon(a, out) == 0 { Some(v_bls_g2(Bytes::from_array(out[:]))) } else { Some(v_err("bls12_381_G2 :: invalid point")) }
+          if bls_g2_canon(a, out) == 0 { Some(v_bytes(Bytes::from_array(out[:]))) } else { Some(v_err("bls12_381_G2_compress :: invalid point")) }
         }
-        None => Some(v_err("bls12_381_G2 :: invalid argument"))
+        None => Some(v_err("bls12_381_G2_compress :: invalid argument"))
+      }
+    }
+    @uplc.BuiltinTag::Bls12381G2Uncompress => {
+      match as_bytes(args[0]) {
+        Some(a) => {
+          let out = bls_out96()
+          if bls_g2_canon(a, out) == 0 { Some(v_bls_g2(Bytes::from_array(out[:]))) } else { Some(v_err("bls12_381_G2_uncompress :: invalid point")) }
+        }
+        None => Some(v_err("bls12_381_G2_uncompress :: invalid argument"))
       }
     }
     @uplc.BuiltinTag::Bls12381G2HashToGroup => {
       match (as_bytes(args[0]), as_bytes(args[1])) {
         (Some(msg), Some(dst)) => {
           let out = bls_out96()
-          if bls_g2_hash(msg, dst, out) == 0 { Some(v_bls_g2(Bytes::from_array(out[:]))) } else { Some(v_err("bls12_381_G2_hashToGroup :: failed")) }
+          if bls_g2_hash(msg, msg.length(), dst, dst.length(), out) == 0 { Some(v_bls_g2(Bytes::from_array(out[:]))) } else { Some(v_err("bls12_381_G2_hashToGroup :: failed")) }
         }
         _ => Some(v_err("bls12_381_G2_hashToGroup :: invalid arguments"))
       }

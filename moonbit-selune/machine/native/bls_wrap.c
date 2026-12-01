@@ -1,3 +1,4 @@
+#include <stdint.h>
 #include "blst/bindings/blst.h"
 #include <string.h>
 
@@ -54,12 +55,12 @@ int mb_bls_g1_equal(const unsigned char *a, const unsigned char *b) {
   if (g1_load(&x, a) || g1_load(&y, b)) return -1;
   return blst_p1_is_equal(&x, &y) ? 1 : 0;
 }
-int mb_bls_g1_hash(const unsigned char *msg, size_t mlen, const unsigned char *dst, size_t dlen, unsigned char *out) {
+int mb_bls_g1_hash(const unsigned char *msg, int32_t mlen, const unsigned char *dst, int32_t dlen, unsigned char *out) {
   blst_p1 x;
   blst_hash_to_g1(&x, msg, mlen, dst, dlen, NULL, 0);
   return g1_store(&x, out);
 }
-int mb_bls_g1_msm(const unsigned char *data, size_t n, unsigned char *out) {
+int mb_bls_g1_msm(const unsigned char *data, int32_t n, unsigned char *out) {
   blst_p1 acc;
   int have = 0;
   for (size_t i = 0; i < n; i++) {
@@ -117,12 +118,12 @@ int mb_bls_g2_equal(const unsigned char *a, const unsigned char *b) {
   if (g2_load(&x, a) || g2_load(&y, b)) return -1;
   return blst_p2_is_equal(&x, &y) ? 1 : 0;
 }
-int mb_bls_g2_hash(const unsigned char *msg, size_t mlen, const unsigned char *dst, size_t dlen, unsigned char *out) {
+int mb_bls_g2_hash(const unsigned char *msg, int32_t mlen, const unsigned char *dst, int32_t dlen, unsigned char *out) {
   blst_p2 x;
   blst_hash_to_g2(&x, msg, mlen, dst, dlen, NULL, 0);
   return g2_store(&x, out);
 }
-int mb_bls_g2_msm(const unsigned char *data, size_t n, unsigned char *out) {
+int mb_bls_g2_msm(const unsigned char *data, int32_t n, unsigned char *out) {
   blst_p2 acc;
   int have = 0;
   for (size_t i = 0; i < n; i++) {
