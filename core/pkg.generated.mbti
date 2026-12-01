@@ -39,8 +39,6 @@ pub fn[T] list_to_size(Array[T], (T) -> @bigint.BigInt) -> @bigint.BigInt
 
 pub fn pair_to_size(@bigint.BigInt, @bigint.BigInt) -> @bigint.BigInt
 
-pub fn replay_module() -> String
-
 pub fn saturated(@bigint.BigInt) -> @bigint.BigInt
 
 pub fn string_to_size(String) -> @bigint.BigInt
