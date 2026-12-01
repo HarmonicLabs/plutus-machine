@@ -8,5 +8,5 @@ description = "Selûne-authored replay of @harmoniclabs/plutus-machine"
 
 import {
   "moonbitlang/x@0.5.9",
-}
   "justinwongcn/experimental_crypto@0.0.3",
+}
