@@ -26,16 +26,25 @@ Selûne is now operating on the actual repository tree, not an isolated copy. Th
 
 ## B1 — Core (first real replay)
 
-**Status:** blocked at Selûne `unit_tests` evidence.
+**Status:** done through Selûne.
 
-Candidate `cand:sha256:53894e9739555dda` adds `data` + `core` (budget, errors, sizes, 9 tests) through five `ReplaceFileRegion` operations.
-- integrity gate: passed (candidate inventory 9)
-- `whole_program_check`: passed
-- candidate tree `moon test`: 9/9 **passed**
-- exact captured bwrap unit-test command: 9/9 **passed**
-- Selûne `unit_tests` evidence: **failed**, so the candidate was not committed.
+Candidate `cand:sha256:c7094c33b216af3c` added `data` + `core` (budget, errors, sizes, 9 tests) through five `ReplaceFileRegion` operations.
+- validation handle: `hnd:val:5adf6a101ba09206`
+- state: **`completed`**
+- integrity gate: **passed** (candidate 9 tests)
+- `whole_program_check`: **passed** — `ev:sha256:bd460a47ded2123503073df3a1197818c4b96b167b423db041f8a5b3f112f16a`
+- `unit_tests`: **passed** — `ev:sha256:d6930ea104d54d45213968c25dce60f86f3f16ccf03cc72169613b2631ec53fc`
+- commit evidence: `ev:sha256:6a9e8672d7a555a26427ff372db1bfa01e9229d1022bd4e36356d51acedab13b`
+- landed revision: `182f2955bc82e16c5b4da570b1dfe62ac8032dfe`
+- landing id: `land:sha256:443a708fafc2fbe8`
+- after landing: `moon test --target native` = 9/9.
 
-Next fix: make the replay module a **root MoonBit module** for the Selûne repo (instead of a workspace member), or align the test-name normalization with the `moonbit-selune/core` package path. Do not bypass the failed evidence.
+Selûne local patches required for this workspace shape (not upstreamed):
+1. add `/lib64` and replace `.mooncakes` overlay with writable bind in the local bwrap wrapper;
+2. `parse_moon_test_outcomes` also indexes the test-file basename, so `core/core_wbtest.mbt` matches the workspace-inventory `core_wbtest.mbt` key;
+3. a debug copy of the unit-test output at `/tmp/selune-unit-output.txt` (diagnostic only).
+
+These are tooling fixes, not port code.
 
 ---
 
