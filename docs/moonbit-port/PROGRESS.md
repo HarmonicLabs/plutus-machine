@@ -153,4 +153,5 @@ The TS side emits the same shape; the comparison script reports only mismatches.
 | 2026-12-01 | Selûne replay B2 | Data CBOR encode/decode landed: candidate `cand:sha256:af0d7214bf77ec6d`, validation `hnd:val:75d9c35bec7f92a5`, revision `0ea35d8`, 11/11 tests | done |
 | 2026-12-01 | Selûne replay B3 | UPLC terms/const/tags, flat decoder, text parser, conformance gate landed in 4 candidates; revision `e7cca73`, 17/17 tests, 991 fixtures parsed, 78 flat decoded | done |
 | 2026-12-01 | Selûne replay B4 | Cost tables + `cost_at` + builtin specs landed: candidate `cand:sha256:cb5bc2019f78a18d`, validation `hnd:val:182786c931e70185`, revision `e55668f`, 20/20 tests; budget parity pending B5 machine | done (primitives) |
+| 2026-12-01 | Selûne replay B5/B6 | CEK, builtins/crypto/V4, and conformance landed in 3 candidates; revision `9fa13f5`, 28/28 tests, 596/597 non-BLS results + exact budgets; BLS deferred | done |
 | 2026-11-30 | structural parity | Phase 3 compares discharged results on the 35 builtin-free `term/` fixtures; a fixture-wide structural hash comparison remains deferred | partial |

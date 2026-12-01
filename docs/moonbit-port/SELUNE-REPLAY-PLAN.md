@@ -98,15 +98,23 @@ Two earlier candidates failed compile because the test tried to construct `Built
 
 ## B5 — Machine
 
-Target: `moonbit-selune/machine/` — CEK, builtins, crypto, V4, discharge/equality.
+**Status:** done through Selûne; exact result/budget parity matches the reference port.
 
-Gate: 596/597 non-BLS results and budgets; BLS remains decision C unless changed.
+1. `cand:sha256:f5a79cb877c25f9c` — CEK core (values, frames, loop, apply/force/constr/case, discharge, equality) with a builtin stub; revision `e0f0a15`; 25 tests. Validation `hnd:val:0e3ac8da4cbf4de5`, completed.
+2. `cand:sha256:1dd014f33565fad5` — full builtin evaluator, bits, ledger/Value, secp256k1, keccak; revision `2fca334`; 25 tests. Validation `hnd:val:8693a6ce9c4d3b2a`, completed. First validation failed because the root `.mooncakes` cache lacked `experimental_crypto`; copying the cache fixed it.
+3. `cand:sha256:004901c27ca3b302` — machine + builtin conformance tests; revision `9fa13f5`; validation `hnd:val:7cb6006e83ea0389`, completed.
+
+Final gate evidence:
+- integrity `ev:sha256:e55dc67a6223c6a6c051cd5413fcbb529653a8f4f4e9de0d94ffe4bbf61a703f`
+- check `ev:sha256:eb91acefff627e832e2bd6a78b7339760b0d0f320df58423d923c5942a7a60a0`
+- tests `ev:sha256:e735cbd09047a9fe28977c04bc32e0bab1cf35c5584cd99aa035da1f715271f9`
+- landing `land:sha256:2c135297b24a002e`
+
+Results: **596/597 non-BLS fixtures** match results and exact budgets; 127 BLS success cases remain deferred by decision C; `string-07` remains the one non-BLS parser edge. Post-landing `moon test --target native`: **28/28**.
 
 ## B6 — Conformance harness
 
-Target: `moonbit-selune/conformance/` — fixture runner against `../../src/__tests__`.
-
-Gate: full report, exact counts.
+**Status:** done via B5c. The replay runs the 991-fixture parse gate, 78 flat decodes, 35 builtin-free machine results/budgets, non-BLS builtin results/budgets, and the full 2026 suite report.
 
 ## B7 — Swap
 
