@@ -1,7 +1,0 @@
-supported_targets = "native"
-
-import {
-  "harmoniclabs/plutus_machine_selune/uplc" @uplc,
-  "harmoniclabs/plutus_machine_selune/machine" @machine,
-  "moonbitlang/x/fs" @fs,
-} for "wbtest"

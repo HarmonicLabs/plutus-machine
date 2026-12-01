@@ -1,0 +1,74 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "harmoniclabs/plutus_machine/core"
+
+import {
+  "harmoniclabs/plutus_machine/data",
+  "moonbitlang/core/bigint",
+}
+
+// Values
+pub fn byte_count_to_size(@bigint.BigInt) -> @bigint.BigInt
+
+pub fn bytes_to_size(Bytes) -> @bigint.BigInt
+
+pub fn cek_bad_argument(String) -> CekError
+
+pub fn cek_other(String) -> CekError
+
+pub fn cek_out_of_budget() -> CekError
+
+pub fn cek_unbound_variable() -> CekError
+
+pub fn cek_unsupported_builtin(String) -> CekError
+
+pub fn data_node_count(@data.Data) -> @bigint.BigInt
+
+pub fn data_to_size(@data.Data) -> @bigint.BigInt
+
+pub fn i64_max() -> @bigint.BigInt
+
+pub fn int_to_literal_size(@bigint.BigInt) -> @bigint.BigInt
+
+pub fn int_to_size(@bigint.BigInt) -> @bigint.BigInt
+
+pub fn ledger_value_max_depth(Array[(Bytes, Array[(Bytes, @bigint.BigInt)])]) -> @bigint.BigInt
+
+pub fn ledger_value_size_ex_mem(Array[(Bytes, Array[(Bytes, @bigint.BigInt)])]) -> @bigint.BigInt
+
+pub fn[T] list_to_size(Array[T], (T) -> @bigint.BigInt) -> @bigint.BigInt
+
+pub fn pair_to_size(@bigint.BigInt, @bigint.BigInt) -> @bigint.BigInt
+
+pub fn replay_module() -> String
+
+pub fn saturated(@bigint.BigInt) -> @bigint.BigInt
+
+pub fn string_to_size(String) -> @bigint.BigInt
+
+// Errors
+pub suberror CekError {
+  OutOfBudget
+  UnboundVariable
+  BadArgument(String)
+  UnsupportedBuiltin(String)
+  Other(String)
+}
+
+// Types and methods
+pub struct ExBudget {
+  mut cpu : @bigint.BigInt
+  mut mem : @bigint.BigInt
+}
+pub fn ExBudget::add(Self, Self) -> Unit
+pub fn ExBudget::clone(Self) -> Self
+pub fn ExBudget::cpu(Self) -> @bigint.BigInt
+pub fn ExBudget::mem(Self) -> @bigint.BigInt
+pub fn ExBudget::new(@bigint.BigInt, @bigint.BigInt) -> Self
+pub fn ExBudget::spent(Self, Self) -> Self
+pub fn ExBudget::sub(Self, Self) -> Unit
+pub fn ExBudget::unlimited() -> Self
+pub fn ExBudget::zero() -> Self
+
+// Type aliases
+
+// Traits

@@ -1,3 +1,0 @@
-import {
-  "harmoniclabs/plutus_machine_selune/data" @data,
-}

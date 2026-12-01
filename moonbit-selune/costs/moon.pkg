@@ -1,4 +1,0 @@
-import {
-  "harmoniclabs/plutus_machine_selune/core" @core,
-  "harmoniclabs/plutus_machine_selune/uplc" @uplc,
-}

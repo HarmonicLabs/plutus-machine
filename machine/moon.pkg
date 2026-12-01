@@ -1,0 +1,16 @@
+import {
+  "harmoniclabs/plutus_machine/core" @core,
+  "harmoniclabs/plutus_machine/data" @data,
+  "harmoniclabs/plutus_machine/costs" @costs,
+  "harmoniclabs/plutus_machine/uplc" @uplc,
+  "moonbitlang/core/encoding/utf8",
+  "moonbitlang/core/string",
+  "moonbitlang/x/crypto",
+  "justinwongcn/experimental_crypto/hash" @hash,
+  "justinwongcn/experimental_crypto/sha3" @sha3,
+  "justinwongcn/experimental_crypto/ed25519" @ed25519,
+}
+
+options(
+  "native-stub": [ "native/bls_server.c", "native/bls_wrap.c" ],
+)
