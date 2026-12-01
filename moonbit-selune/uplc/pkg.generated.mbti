@@ -91,6 +91,8 @@ pub fn is_well_formed_const_type(Array[ConstTyTag]) -> Bool
 
 pub fn parse_uplc_flat(Bytes) -> (UPLCVersion, Term) raise UplcError
 
+pub fn parse_uplc_text(String) -> (UPLCVersion, Term) raise UplcError
+
 pub fn term_apply(Term, Term) -> Term
 
 pub fn term_builtin(BuiltinTag) -> Term
