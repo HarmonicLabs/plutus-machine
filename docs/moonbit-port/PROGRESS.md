@@ -150,4 +150,5 @@ The TS side emits the same shape; the comparison script reports only mismatches.
 | 2026-11-30 | Phase 9 | No benchmark rerun, no flat encoder, no evaluation CLI, no fixture-wide structural hash report | deferred |
 | 2026-11-30 | Selûne validation | Completed in a privileged disposable Docker container via an isolated harness; candidate `cand:sha256:b0f9818553f2cf47` has passed integrity/check/test evidence. Not run against the real repo root | done (harness) |
 | 2026-11-30 | Selûne replay B1 | Core + minimal Data landed through Selûne: candidate `cand:sha256:c7094c33b216af3c`, validation `hnd:val:5adf6a101ba09206`, revision `182f295`, 9/9 tests. Local Selûne patches: bwrap wrapper, basename test-key matching | done |
+| 2026-12-01 | Selûne replay B2 | Data CBOR encode/decode landed: candidate `cand:sha256:af0d7214bf77ec6d`, validation `hnd:val:75d9c35bec7f92a5`, revision `0ea35d8`, 11/11 tests | done |
 | 2026-11-30 | structural parity | Phase 3 compares discharged results on the 35 builtin-free `term/` fixtures; a fixture-wide structural hash comparison remains deferred | partial |

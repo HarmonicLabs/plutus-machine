@@ -50,9 +50,16 @@ These are tooling fixes, not port code.
 
 ## B2 — Data
 
-Target: `moonbit-selune/data/` — `Data`, `LedgerValue`, CBOR encode/decode.
+**Status:** done through Selûne.
 
-Gate: data sizes and CBOR round-trips; `serialiseData` vectors.
+Candidate `cand:sha256:af0d7214bf77ec6d` added CBOR encode/decode and 2 tests.
+- validation: `hnd:val:75d9c35bec7f92a5`, state **`completed`**, 11 candidate tests
+- evidence: `ev:sha256:f782bf360ab6df5b38500a6d90b6a16178b4cb65d673b649bbf8802849ebf9be` (integrity), `ev:sha256:9a53ca0e022f240d7e7062dc915dc5f85997f5d8b22dfccb657a28eeafdbf179` (check), `ev:sha256:47baa0b76e0fd105044df2ced74d73dd14790f1d93f9afb90053cefb04326e63` (tests)
+- landed revision: `0ea35d80f1a2586b2fd292e03901bdc43d9bdf89`
+- landing id: `land:sha256:be09c07adf2e0c7f`
+- post-landing `moon test --target native`: 11/11.
+
+First candidate `cand:sha256:1af5e3f05220bf23` failed compile (`unused mut`) and was not committed; second candidate fixed negative-integer encoding to major-type 1 instead of a bignum tag.
 
 ## B3 — UPLC
 
