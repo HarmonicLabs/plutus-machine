@@ -85,9 +85,16 @@ The `conformance` package needed `moonbitlang/x@0.5.9` added to the replay modul
 
 ## B4 — Costs
 
-Target: `moonbit-selune/costs/` — machine costs, cost specs/functions, arity/forces.
+**Status:** cost tables and cost-function primitives done; exact budget parity moves to B5 (needs the machine).
 
-Gate: exact budgets on the 35 builtin-free fixtures.
+Candidate `cand:sha256:cb5bc2019f78a18d` added machine costs, generated builtin cost specs, `cost_at`, and 3 tests.
+- validation: `hnd:val:182786c931e70185`, state **`completed`**, 20 candidate tests
+- evidence: `ev:sha256:00008588097956557f7d5e8966cdf42c39330fe1fd6fb7096f05965ba6dc24c8` (integrity), `ev:sha256:5f3509731e3ab3963419688cce20ead91cad2f28486da73a5ac1e61c956ccaa0` (check), `ev:sha256:253d78ddd6d91a8d565373747d9947a10d90f4bdf3dc5b89c608ee338a7485a0` (tests)
+- landed revision: `e55668f7b25a69e4ab62eb14e4c5e95e71e2b5bd`
+- landing id: `land:sha256:dcdd3d24990e5a23`
+- post-landing `moon test --target native`: 20/20.
+
+Two earlier candidates failed compile because the test tried to construct `BuiltinTag` across the package boundary; the test now resolves the tag through `builtin_tag_from_string`.
 
 ## B5 — Machine
 
