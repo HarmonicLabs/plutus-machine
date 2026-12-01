@@ -10,16 +10,16 @@ fn decode_utf8(bytes : BytesView) -> String raise UplcError {
 ///|
 priv struct TextParser {
   src : Bytes
-  mut pos : Int
+  mut pos : Int32
 }
 
 ///|
 fn TextParser::new(src : Bytes) -> TextParser {
-  { src: src, pos: 0 }
+  { src, pos: 0, }
 }
 
 ///|
-fn TextParser::peek(self : TextParser) -> Int {
+fn TextParser::peek(self : TextParser) -> Int32 {
   if self.pos >= self.src.length() {
     -1
   } else {
@@ -28,7 +28,7 @@ fn TextParser::peek(self : TextParser) -> Int {
 }
 
 ///|
-fn TextParser::peek_at(self : TextParser, offset : Int) -> Int {
+fn TextParser::peek_at(self : TextParser, offset : Int32) -> Int32 {
   let i = self.pos + offset
   if i >= self.src.length() {
     -1
@@ -55,7 +55,7 @@ fn TextParser::skip_ws(self : TextParser) -> Unit {
 }
 
 ///|
-fn TextParser::expect(self : TextParser, c : Int) -> Unit raise UplcError {
+fn TextParser::expect(self : TextParser, c : Int32) -> Unit raise UplcError {
   self.skip_ws()
   if self.peek() != c {
     raise UplcError("text: expected a delimiter")
@@ -69,8 +69,16 @@ fn TextParser::read_word(self : TextParser) -> String raise UplcError {
   let start = self.pos
   while true {
     let c = self.peek()
-    if c == -1 || c == 32 || c == 9 || c == 10 || c == 13 ||
-      c == 40 || c == 41 || c == 91 || c == 93 || c == 44 {
+    if c == -1 ||
+      c == 32 ||
+      c == 9 ||
+      c == 10 ||
+      c == 13 ||
+      c == 40 ||
+      c == 41 ||
+      c == 91 ||
+      c == 93 ||
+      c == 44 {
       break
     }
     self.pos = self.pos + 1
@@ -103,7 +111,11 @@ fn TextParser::read_uint_literal(self : TextParser) -> BigInt raise UplcError {
   if self.pos == start {
     raise UplcError("text: expected an integer")
   }
-  if negative { -n } else { n }
+  if negative {
+    -n
+  } else {
+    n
+  }
 }
 
 ///|
@@ -266,7 +278,9 @@ fn TextParser::parse_data_node(self : TextParser) -> @data.Data raise UplcError 
 }
 
 ///|
-fn TextParser::parse_data_list(self : TextParser) -> Array[@data.Data] raise UplcError {
+fn TextParser::parse_data_list(
+  self : TextParser,
+) -> Array[@data.Data] raise UplcError {
   self.expect(91)
   let values : Array[@data.Data] = []
   self.skip_ws()
@@ -282,7 +296,7 @@ fn TextParser::parse_data_list(self : TextParser) -> Array[@data.Data] raise Upl
 }
 
 ///|
-fn codepoint(n : Int) -> Char raise UplcError {
+fn codepoint(n : Int32) -> Char raise UplcError {
   match n.to_char() {
     Some(c) => c
     None => raise UplcError("text: invalid code point in string escape")
@@ -321,7 +335,13 @@ fn interpret_string_escapes(raw : String) -> String raise UplcError {
         while i + 1 < chars.length() && chars[i + 1].is_ascii_hexdigit() {
           i = i + 1
           let d = chars[i].to_int()
-          let v = if d >= 97 { d - 87 } else if d >= 65 { d - 55 } else { d - 48 }
+          let v = if d >= 97 {
+            d - 87
+          } else if d >= 65 {
+            d - 55
+          } else {
+            d - 48
+          }
           n = n * 16 + v
         }
         out.write_char(codepoint(n))
@@ -334,7 +354,7 @@ fn interpret_string_escapes(raw : String) -> String raise UplcError {
         }
         out.write_char(codepoint(n))
       }
-      '0'..='9' => {
+      '0'..<='9' => {
         let mut n = e.to_int() - 48
         while i + 1 < chars.length() && chars[i + 1].is_ascii_digit() {
           i = i + 1
@@ -445,7 +465,9 @@ fn ledger_value_of_entries(
 }
 
 ///|
-fn TextParser::parse_ledger_value(self : TextParser) -> @data.LedgerValue raise UplcError {
+fn TextParser::parse_ledger_value(
+  self : TextParser,
+) -> @data.LedgerValue raise UplcError {
   self.expect(91)
   let policies : Array[(Bytes, Array[(Bytes, BigInt)])] = []
   self.skip_ws()
@@ -481,7 +503,10 @@ fn TextParser::parse_ledger_value(self : TextParser) -> @data.LedgerValue raise 
 }
 
 ///|
-fn TextParser::parse_value(self : TextParser, ty : ConstType) -> ConstValue raise UplcError {
+fn TextParser::parse_value(
+  self : TextParser,
+  ty : ConstType,
+) -> ConstValue raise UplcError {
   self.skip_ws()
   if const_type_eq(ty, const_t_unit()) {
     self.expect(40)
@@ -511,8 +536,7 @@ fn TextParser::parse_value(self : TextParser, ty : ConstType) -> ConstValue rais
     self.expect(41)
     return ConstValue::Data(data)
   }
-  if const_type_eq(ty, const_t_bls_g1()) ||
-    const_type_eq(ty, const_t_bls_g2()) {
+  if const_type_eq(ty, const_t_bls_g1()) || const_type_eq(ty, const_t_bls_g2()) {
     let word = self.read_word()
     if !word.has_prefix("0x") {
       raise UplcError("text: BLS element must start with 0x")
@@ -586,7 +610,7 @@ fn TextParser::parse_value(self : TextParser, ty : ConstType) -> ConstValue rais
 }
 
 ///|
-fn env_lookup(env : Array[(String, Int)], name : String) -> Int? {
+fn env_lookup(env : Array[(String, Int32)], name : String) -> Int32? {
   let mut i = env.length() - 1
   while i >= 0 {
     let (n, depth) = env[i]
@@ -601,8 +625,8 @@ fn env_lookup(env : Array[(String, Int)], name : String) -> Int? {
 ///|
 fn TextParser::parse_term(
   self : TextParser,
-  env : Array[(String, Int)],
-  dbn : Int,
+  env : Array[(String, Int32)],
+  dbn : Int32,
 ) -> Term raise UplcError {
   self.skip_ws()
   let c = self.peek()
@@ -624,9 +648,7 @@ fn TextParser::parse_term(
     let term = match word {
       "error" => Term::Error
       "delay" => Term::Delay(self.parse_term(env, dbn))
-      "force" => {
-        Term::Force(self.parse_term(env, dbn))
-      }
+      "force" => Term::Force(self.parse_term(env, dbn))
       "lam" => {
         let name = self.read_word()
         env.push((name, dbn))
@@ -644,7 +666,7 @@ fn TextParser::parse_term(
       "con" => {
         let ty = self.parse_type()
         let value = self.parse_value(ty)
-        Term::Const({ ty: ty, value: value })
+        Term::Const({ ty, value, })
       }
       "constr" => {
         let index = self.read_uint_literal()
@@ -707,4 +729,3 @@ pub fn parse_uplc_text(text : String) -> (UPLCVersion, Term) raise UplcError {
   }
   (version, term)
 }
-

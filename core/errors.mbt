@@ -35,4 +35,3 @@ pub fn cek_other(message : String) -> CekError {
 }
 
 // replay candidate b1d
-

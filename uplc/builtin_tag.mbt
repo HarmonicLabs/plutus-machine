@@ -106,7 +106,7 @@ pub enum BuiltinTag {
 }
 
 ///|
-pub fn builtin_tag_number(tag : BuiltinTag) -> Int {
+pub fn builtin_tag_number(tag : BuiltinTag) -> Int32 {
   match tag {
     AddInteger => 0
     SubtractInteger => 1
@@ -213,7 +213,7 @@ pub fn builtin_tag_number(tag : BuiltinTag) -> Int {
 }
 
 ///|
-pub fn builtin_tag_from_number(n : Int) -> BuiltinTag? {
+pub fn builtin_tag_from_number(n : Int32) -> BuiltinTag? {
   match n {
     0 => Some(AddInteger)
     1 => Some(SubtractInteger)
@@ -537,7 +537,7 @@ pub fn builtin_tag_from_string(s : String) -> BuiltinTag? {
 }
 
 ///|
-pub fn builtin_tag_n_required_forces(tag : BuiltinTag) -> Int {
+pub fn builtin_tag_n_required_forces(tag : BuiltinTag) -> Int32 {
   match tag {
     AddInteger => 0
     SubtractInteger => 0
@@ -642,4 +642,3 @@ pub fn builtin_tag_n_required_forces(tag : BuiltinTag) -> Int {
     ScaleValue => 0
   }
 }
-

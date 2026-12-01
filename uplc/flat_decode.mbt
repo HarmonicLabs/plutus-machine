@@ -1,27 +1,27 @@
 ///|
 priv struct BitReader {
   data : Bytes
-  mut bit : Int
+  mut bit : Int32
 }
 
 ///|
 fn BitReader::new(data : Bytes) -> BitReader {
-  { data: data, bit: 0 }
+  { data, bit: 0, }
 }
 
 ///|
-fn BitReader::read_bit(self : BitReader) -> Int raise UplcError {
+fn BitReader::read_bit(self : BitReader) -> Int32 raise UplcError {
   if self.bit >= self.data.length() * 8 {
     raise UplcError("flat: unexpected end of input")
   }
   let byte = self.data[self.bit / 8].to_int()
-  let shift = 7 - (self.bit % 8)
+  let shift = 7 - self.bit % 8
   self.bit = self.bit + 1
   (byte >> shift) & 1
 }
 
 ///|
-fn BitReader::read_bits(self : BitReader, n : Int) -> Int raise UplcError {
+fn BitReader::read_bits(self : BitReader, n : Int32) -> Int32 raise UplcError {
   let mut out = 0
   for _ in 0..<n {
     out = (out << 1) | self.read_bit()
@@ -65,7 +65,7 @@ fn BitReader::read_padding(self : BitReader) -> Unit raise UplcError {
 }
 
 ///|
-fn BitReader::read_bytes(self : BitReader, n : Int) -> Bytes raise UplcError {
+fn BitReader::read_bytes(self : BitReader, n : Int32) -> Bytes raise UplcError {
   if n < 0 || self.bit + n * 8 > self.data.length() * 8 {
     raise UplcError("flat: unexpected end of input while reading bytes")
   }
@@ -102,7 +102,10 @@ fn read_const_type(reader : BitReader) -> ConstType raise UplcError {
 }
 
 ///|
-fn read_const_value_of_type(reader : BitReader, ty : ConstType) -> ConstValue raise UplcError {
+fn read_const_value_of_type(
+  reader : BitReader,
+  ty : ConstType,
+) -> ConstValue raise UplcError {
   if const_type_eq(ty, const_t_int()) {
     return ConstValue::Int(reader.read_signed())
   }
@@ -144,7 +147,9 @@ fn read_const_value_of_type(reader : BitReader, ty : ConstType) -> ConstValue ra
     }
     let parsed = try @data.data_from_cbor(bytes) catch {
       _ => raise UplcError("flat: invalid data")
-    } noraise { d => d }
+    } noraise {
+      d => d
+    }
     return ConstValue::Data(parsed)
   }
   if const_type_eq(ty, const_t_bool()) {
@@ -211,7 +216,7 @@ fn read_term(reader : BitReader) -> Term raise UplcError {
         const_type_eq(ty, const_t_bls_ml()) {
         raise UplcError("flat: BLS constants are not serialized")
       }
-      Term::Const({ ty: ty, value: read_const_value_of_type(reader, ty) })
+      Term::Const({ ty, value: read_const_value_of_type(reader, ty), })
     }
     5 => Term::Force(read_term(reader))
     6 => Term::Error
@@ -247,4 +252,3 @@ pub fn parse_uplc_flat(bytes : Bytes) -> (UPLCVersion, Term) raise UplcError {
   let term = read_term(reader)
   (version, term)
 }
-

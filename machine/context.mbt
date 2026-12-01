@@ -22,4 +22,3 @@ pub fn transfer_arg_stack(fields : Array[Value], ctx : Context) -> Context {
   }
   c
 }
-

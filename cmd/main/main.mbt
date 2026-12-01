@@ -87,14 +87,15 @@ fn run(args : Array[String]) -> Int32 {
   let discharged = @machine.discharge_value(result.value())
   let budget = result.budget()
   match discharged {
-    @uplc.Term::Error => {
-      println("status: error")
-    }
-    _ => {
-      println("result: " + describe_value(discharged))
-    }
+    @uplc.Term::Error => println("status: error")
+    _ => println("result: " + describe_value(discharged))
   }
-  println("budget: cpu=" + budget.cpu().to_string() + " mem=" + budget.mem().to_string())
+  println(
+    "budget: cpu=" +
+    budget.cpu().to_string() +
+    " mem=" +
+    budget.mem().to_string(),
+  )
   match discharged {
     @uplc.Term::Error => 1
     _ => 0

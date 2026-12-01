@@ -3,8 +3,9 @@ fn data_eq(a : @data.Data, b : @data.Data) -> Bool {
   match (a, b) {
     (@data.Data::I(x), @data.Data::I(y)) => x == y
     (@data.Data::B(x), @data.Data::B(y)) => x == y
-    (@data.Data::List(x), @data.Data::List(y)) => {
-      x.length() == y.length() && {
+    (@data.Data::List(x), @data.Data::List(y)) =>
+      x.length() == y.length() &&
+      ({
         let mut same = true
         for i in 0..<x.length() {
           if !data_eq(x[i], y[i]) {
@@ -13,10 +14,10 @@ fn data_eq(a : @data.Data, b : @data.Data) -> Bool {
           }
         }
         same
-      }
-    }
-    (@data.Data::Map(x), @data.Data::Map(y)) => {
-      x.length() == y.length() && {
+      })
+    (@data.Data::Map(x), @data.Data::Map(y)) =>
+      x.length() == y.length() &&
+      ({
         let mut same = true
         for i in 0..<x.length() {
           if !data_eq(x[i].0, y[i].0) || !data_eq(x[i].1, y[i].1) {
@@ -25,10 +26,11 @@ fn data_eq(a : @data.Data, b : @data.Data) -> Bool {
           }
         }
         same
-      }
-    }
-    (@data.Data::Constr(ix, xs), @data.Data::Constr(iy, ys)) => {
-      ix == iy && xs.length() == ys.length() && {
+      })
+    (@data.Data::Constr(ix, xs), @data.Data::Constr(iy, ys)) =>
+      ix == iy &&
+      xs.length() == ys.length() &&
+      ({
         let mut same = true
         for i in 0..<xs.length() {
           if !data_eq(xs[i], ys[i]) {
@@ -37,8 +39,7 @@ fn data_eq(a : @data.Data, b : @data.Data) -> Bool {
           }
         }
         same
-      }
-    }
+      })
     _ => false
   }
 }
@@ -77,14 +78,13 @@ fn const_value_eq(a : @uplc.ConstValue, b : @uplc.ConstValue) -> Bool {
     (@uplc.ConstValue::BlsG2(x), @uplc.ConstValue::BlsG2(y)) => x == y
     (@uplc.ConstValue::BlsMl(x), @uplc.ConstValue::BlsMl(y)) => x == y
     (@uplc.ConstValue::Data(x), @uplc.ConstValue::Data(y)) => data_eq(x, y)
-    (@uplc.ConstValue::Value(x), @uplc.ConstValue::Value(y)) => {
+    (@uplc.ConstValue::Value(x), @uplc.ConstValue::Value(y)) =>
       ledger_value_eq(x, y)
-    }
-    (@uplc.ConstValue::Pair(af, as_), @uplc.ConstValue::Pair(bf, bs)) => {
+    (@uplc.ConstValue::Pair(af, as_), @uplc.ConstValue::Pair(bf, bs)) =>
       const_value_eq(af, bf) && const_value_eq(as_, bs)
-    }
-    (@uplc.ConstValue::List(x), @uplc.ConstValue::List(y)) => {
-      x.length() == y.length() && {
+    (@uplc.ConstValue::List(x), @uplc.ConstValue::List(y)) =>
+      x.length() == y.length() &&
+      ({
         let mut same = true
         for i in 0..<x.length() {
           if !const_value_eq(x[i], y[i]) {
@@ -93,10 +93,10 @@ fn const_value_eq(a : @uplc.ConstValue, b : @uplc.ConstValue) -> Bool {
           }
         }
         same
-      }
-    }
-    (@uplc.ConstValue::Array(x), @uplc.ConstValue::Array(y)) => {
-      x.length() == y.length() && {
+      })
+    (@uplc.ConstValue::Array(x), @uplc.ConstValue::Array(y)) =>
+      x.length() == y.length() &&
+      ({
         let mut same = true
         for i in 0..<x.length() {
           if !const_value_eq(x[i], y[i]) {
@@ -105,8 +105,7 @@ fn const_value_eq(a : @uplc.ConstValue, b : @uplc.ConstValue) -> Bool {
           }
         }
         same
-      }
-    }
+      })
     _ => false
   }
 }
@@ -126,11 +125,12 @@ pub fn term_eq(a : @uplc.Term, b : @uplc.Term) -> Bool {
     (@uplc.Term::Delay(x), @uplc.Term::Delay(y)) => term_eq(x, y)
     (@uplc.Term::Force(x), @uplc.Term::Force(y)) => term_eq(x, y)
     (@uplc.Term::Builtin(x), @uplc.Term::Builtin(y)) => x == y
-    (@uplc.Term::Apply(af, aa), @uplc.Term::Apply(bf, ba)) => {
+    (@uplc.Term::Apply(af, aa), @uplc.Term::Apply(bf, ba)) =>
       term_eq(af, bf) && term_eq(aa, ba)
-    }
-    (@uplc.Term::Constr(ix, xs), @uplc.Term::Constr(iy, ys)) => {
-      ix == iy && xs.length() == ys.length() && {
+    (@uplc.Term::Constr(ix, xs), @uplc.Term::Constr(iy, ys)) =>
+      ix == iy &&
+      xs.length() == ys.length() &&
+      ({
         let mut same = true
         for i in 0..<xs.length() {
           if !term_eq(xs[i], ys[i]) {
@@ -139,10 +139,11 @@ pub fn term_eq(a : @uplc.Term, b : @uplc.Term) -> Bool {
           }
         }
         same
-      }
-    }
-    (@uplc.Term::Case(xs, xc), @uplc.Term::Case(ys, yc)) => {
-      term_eq(xs, ys) && xc.length() == yc.length() && {
+      })
+    (@uplc.Term::Case(xs, xc), @uplc.Term::Case(ys, yc)) =>
+      term_eq(xs, ys) &&
+      xc.length() == yc.length() &&
+      ({
         let mut same = true
         for i in 0..<xc.length() {
           if !term_eq(xc[i], yc[i]) {
@@ -151,9 +152,7 @@ pub fn term_eq(a : @uplc.Term, b : @uplc.Term) -> Bool {
           }
         }
         same
-      }
-    }
+      })
     _ => false
   }
 }
-

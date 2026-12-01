@@ -16,8 +16,13 @@ test "builtin tag roundtrip" {
 test "constant type shape" {
   let ty = const_t_pair_of(const_t_int(), const_t_bool())
   inspect(is_well_formed_const_type(ty), content="true")
-  inspect(const_type_eq(const_type_pair_first(ty), const_t_int()), content="true")
-  inspect(const_type_eq(const_type_pair_second(ty), const_t_bool()), content="true")
+  inspect(
+    const_type_eq(const_type_pair_first(ty), const_t_int()),
+    content="true",
+  )
+  inspect(
+    const_type_eq(const_type_pair_second(ty), const_t_bool()),
+    content="true",
+  )
   inspect(is_well_formed_const_type([ConstTyTag::List]), content="false")
 }
-

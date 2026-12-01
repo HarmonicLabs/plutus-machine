@@ -73,7 +73,9 @@ test "data sizes and node counts" {
   )
 
   inspect(
-    data_node_count(@data.data_constr(0N, [@data.data_i(1N), @data.data_b(b"")])),
+    data_node_count(
+      @data.data_constr(0N, [@data.data_i(1N), @data.data_b(b"")]),
+    ),
     content="3",
   )
   inspect(
@@ -97,4 +99,3 @@ test "ledger value sizes" {
   inspect(ledger_value_size_ex_mem(value), content="3")
   inspect(ledger_value_max_depth(value), content="4")
 }
-

@@ -76,9 +76,7 @@ test "machine results match on builtin-free term fixtures" {
         first_failure = path
       }
     } catch {
-      _ => if first_failure == "" {
-        first_failure = path
-      }
+      _ => if first_failure == "" { first_failure = path }
     } noraise {
       _ => ()
     }
@@ -88,4 +86,3 @@ test "machine results match on builtin-free term fixtures" {
   }
   inspect(checked, content="35")
 }
-

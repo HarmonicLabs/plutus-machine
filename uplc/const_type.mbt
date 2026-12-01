@@ -24,7 +24,7 @@ pub enum ConstTyTag {
 pub type ConstType = Array[ConstTyTag]
 
 ///|
-pub fn const_ty_tag_number(tag : ConstTyTag) -> Int {
+pub fn const_ty_tag_number(tag : ConstTyTag) -> Int32 {
   match tag {
     Int => 0
     ByteStr => 1
@@ -43,7 +43,7 @@ pub fn const_ty_tag_number(tag : ConstTyTag) -> Int {
 }
 
 ///|
-pub fn const_ty_tag_from_number(n : Int) -> ConstTyTag? {
+pub fn const_ty_tag_from_number(n : Int32) -> ConstTyTag? {
   match n {
     0 => Some(Int)
     1 => Some(ByteStr)
@@ -136,7 +136,8 @@ pub fn const_t_pair_of(fst : ConstType, snd : ConstType) -> ConstType {
 
 ///|
 pub fn const_type_eq(a : ConstType, b : ConstType) -> Bool {
-  a.length() == b.length() && {
+  a.length() == b.length() &&
+  ({
     let mut same = true
     let mut i = 0
     while i < a.length() {
@@ -147,12 +148,12 @@ pub fn const_type_eq(a : ConstType, b : ConstType) -> Bool {
       i = i + 1
     }
     same
-  }
+  })
 }
 
 ///|
 /// End index of the type starting at `start`, or `-1` when malformed.
-fn const_type_end(t : ConstType, start : Int) -> Int {
+fn const_type_end(t : ConstType, start : Int32) -> Int32 {
   if start >= t.length() {
     return -1
   }
@@ -176,7 +177,7 @@ pub fn is_well_formed_const_type(t : ConstType) -> Bool {
 }
 
 ///|
-pub fn const_type_arg(t : ConstType, start : Int) -> ConstType {
+pub fn const_type_arg(t : ConstType, start : Int32) -> ConstType {
   let end = const_type_end(t, start)
   t[start:end].to_owned()
 }
@@ -201,4 +202,3 @@ pub fn const_type_pair_second(t : ConstType) -> ConstType {
   let fst_end = const_type_end(t, 1)
   const_type_arg(t, fst_end)
 }
-

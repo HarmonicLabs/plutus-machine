@@ -53,14 +53,17 @@ test "non-BLS builtin fixtures: result coverage" {
         failures.push(path)
       }
     } catch {
-      UplcError(msg) => if failures.length() < 60 {
-        failures.push(path + ": " + msg)
-      }
+      UplcError(msg) =>
+        if failures.length() < 60 {
+          failures.push(path + ": " + msg)
+        }
     } noraise {
       _ => ()
     }
   }
-  println("builtin result coverage: \{matched}/\{total}; budgets: \{budget_matched}")
+  println(
+    "builtin result coverage: \{matched}/\{total}; budgets: \{budget_matched}",
+  )
   for failure in failures {
     println("  " + failure)
   }
@@ -70,4 +73,3 @@ test "non-BLS builtin fixtures: result coverage" {
   }
   inspect(matched > 0, content="true")
 }
-

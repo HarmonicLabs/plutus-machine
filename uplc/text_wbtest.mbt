@@ -20,4 +20,3 @@ test "parse lambda and application" {
     _ => fail("expected application of identity")
   }
 }
-

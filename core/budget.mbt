@@ -14,22 +14,22 @@ pub struct ExBudget {
 
 ///|
 pub fn ExBudget::new(cpu : BigInt, mem : BigInt) -> ExBudget {
-  { cpu: cpu, mem: mem }
+  { cpu, mem, }
 }
 
 ///|
 pub fn ExBudget::unlimited() -> ExBudget {
-  { cpu: i64_max(), mem: i64_max() }
+  { cpu: i64_max(), mem: i64_max(), }
 }
 
 ///|
 pub fn ExBudget::zero() -> ExBudget {
-  { cpu: 0N, mem: 0N }
+  { cpu: 0N, mem: 0N, }
 }
 
 ///|
 pub fn ExBudget::clone(self : ExBudget) -> ExBudget {
-  { cpu: self.cpu, mem: self.mem }
+  { cpu: self.cpu, mem: self.mem, }
 }
 
 ///|
@@ -63,8 +63,15 @@ pub fn ExBudget::spent(before : ExBudget, after : ExBudget) -> ExBudget {
   let mem = before.mem - after.mem
   let max = i64_max()
   {
-    cpu: if cpu > max { max } else { cpu },
-    mem: if mem > max { max } else { mem },
+    cpu: if cpu > max {
+      max
+    } else {
+      cpu
+    },
+    mem: if mem > max {
+      max
+    } else {
+      mem
+    },
   }
 }
-

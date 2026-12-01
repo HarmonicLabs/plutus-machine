@@ -3,4 +3,3 @@
 pub suberror UplcError {
   UplcError(String)
 }
-

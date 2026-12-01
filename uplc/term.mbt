@@ -1,13 +1,17 @@
 ///|
 pub struct UPLCVersion {
-  major : Int
-  minor : Int
-  patch : Int
+  major : Int32
+  minor : Int32
+  patch : Int32
 }
 
 ///|
-pub fn UPLCVersion::new(major : Int, minor : Int, patch : Int) -> UPLCVersion {
-  { major: major, minor: minor, patch: patch }
+pub fn UPLCVersion::new(
+  major : Int32,
+  minor : Int32,
+  patch : Int32,
+) -> UPLCVersion {
+  { major, minor, patch, }
 }
 
 ///|
@@ -22,13 +26,13 @@ pub fn UPLCVersion::is_v3_friendly(self : UPLCVersion) -> Bool {
 
 ///|
 pub fn default_uplc_version() -> UPLCVersion {
-  { major: 1, minor: 0, patch: 0 }
+  { major: 1, minor: 0, patch: 0, }
 }
 
 ///|
 /// A UPLC term in the machine's own representation.
 pub enum Term {
-  Var(Int)
+  Var(Int32)
   Const(Constant)
   Lambda(Term)
   Apply(Term, Term)
@@ -41,7 +45,7 @@ pub enum Term {
 }
 
 ///|
-pub fn term_var(dbn : Int) -> Term {
+pub fn term_var(dbn : Int32) -> Term {
   Var(dbn)
 }
 
@@ -89,4 +93,3 @@ pub fn term_case(scrutinee : Term, continuations : Array[Term]) -> Term {
 pub fn term_error() -> Term {
   Error
 }
-

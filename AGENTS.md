@@ -36,7 +36,7 @@ Every change must leave those green. The conformance tests are the oracle:
 - 597/597 non-BLS results + budgets
 - 127/127 BLS results + budgets
 - 78/78 flat scripts decode
-- 30/30 tests
+- 31/31 tests
 
 Never weaken a test or edit `testdata/**` expectations to pass. If a fixture is
 genuinely wrong, stop and explain why before changing it.

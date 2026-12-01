@@ -1,24 +1,40 @@
 ///|
 fn secp_mod(a : BigInt, m : BigInt) -> BigInt {
   let r = a % m
-  if r < 0N { r + m } else { r }
+  if r < 0N {
+    r + m
+  } else {
+    r
+  }
 }
 
 ///|
 fn secp_p() -> BigInt {
-  try! @string.parse_bigint("FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFEFFFFFC2F", radix=16)
+  try! @string.parse_bigint(
+    "FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFEFFFFFC2F",
+    radix=16,
+  )
 }
 
 ///|
 fn secp_n() -> BigInt {
-  try! @string.parse_bigint("FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFEBAAEDCE6AF48A03BBFD25E8CD0364141", radix=16)
+  try! @string.parse_bigint(
+    "FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFEBAAEDCE6AF48A03BBFD25E8CD0364141",
+    radix=16,
+  )
 }
 
 ///|
 fn secp_g() -> (BigInt, BigInt) {
   (
-    try! @string.parse_bigint("79BE667EF9DCBBAC55A06295CE870B07029BFCDB2DCE28D959F2815B16F81798", radix=16),
-    try! @string.parse_bigint("483ADA7726A3C4655DA4FBFC0E1108A8FD17B448A68554199C47D08FFB10D4B8", radix=16),
+    try! @string.parse_bigint(
+      "79BE667EF9DCBBAC55A06295CE870B07029BFCDB2DCE28D959F2815B16F81798",
+      radix=16,
+    ),
+    try! @string.parse_bigint(
+      "483ADA7726A3C4655DA4FBFC0E1108A8FD17B448A68554199C47D08FFB10D4B8",
+      radix=16,
+    ),
   )
 }
 
@@ -37,7 +53,11 @@ fn secp_inv(a : BigInt, m : BigInt) -> BigInt {
     r = new_r
     new_r = tmp_r
   }
-  if t < 0N { t + m } else { t }
+  if t < 0N {
+    t + m
+  } else {
+    t
+  }
 }
 
 ///|
@@ -49,19 +69,18 @@ fn secp_add(
   match (p1, p2) {
     (None, _) => p2
     (_, None) => p1
-    (Some((x1, y1)), Some((x2, y2))) => {
+    (Some((x1, y1)), Some((x2, y2))) =>
       if x1 == x2 && (y1 + y2) % p == 0N {
         None
       } else {
         let lambda = if x1 == x2 {
-          (3N * x1 * x1) * secp_inv(2N * y1, p) % p
+          3N * x1 * x1 * secp_inv(2N * y1, p) % p
         } else {
           (y2 - y1) * secp_inv(x2 - x1, p) % p
         }
         let x3 = secp_mod(lambda * lambda - x1 - x2, p)
         Some((x3, secp_mod(lambda * (x1 - x3) - y1, p)))
       }
-    }
   }
 }
 
@@ -103,8 +122,14 @@ fn secp_bytes_be(bytes : Bytes) -> BigInt {
 }
 
 ///|
-fn secp_verify_ecdsa(pub_key : Bytes, message : Bytes, signature : Bytes) -> Bool {
-  if pub_key.length() != 33 || message.length() != 32 || signature.length() != 64 {
+fn secp_verify_ecdsa(
+  pub_key : Bytes,
+  message : Bytes,
+  signature : Bytes,
+) -> Bool {
+  if pub_key.length() != 33 ||
+    message.length() != 32 ||
+    signature.length() != 64 {
     return false
   }
   let prefix = pub_key[0].to_int()
@@ -147,7 +172,11 @@ fn schnorr_tagged_hash(tag : String, data : Bytes) -> Bytes {
 }
 
 ///|
-fn secp_verify_schnorr(pub_key : Bytes, message : Bytes, signature : Bytes) -> Bool {
+fn secp_verify_schnorr(
+  pub_key : Bytes,
+  message : Bytes,
+  signature : Bytes,
+) -> Bool {
   if pub_key.length() != 32 || signature.length() != 64 {
     return false
   }
@@ -172,9 +201,6 @@ fn secp_verify_schnorr(pub_key : Bytes, message : Bytes, signature : Bytes) -> B
   let p2 = secp_mul(neg_e, Some(q))
   match secp_add(p1, p2) {
     None => false
-    Some((rx, ry)) => {
-      rx == r && ry % 2N == 0N
-    }
+    Some((rx, ry)) => rx == r && ry % 2N == 0N
   }
 }
-

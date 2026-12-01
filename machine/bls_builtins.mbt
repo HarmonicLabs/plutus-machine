@@ -102,7 +102,11 @@ fn as_g2_list(v : Value) -> Array[Bytes]? {
 
 ///|
 fn msm_g1(scalars : Array[BigInt], points : Array[Bytes]) -> Value {
-  let n = if scalars.length() < points.length() { scalars.length() } else { points.length() }
+  let n = if scalars.length() < points.length() {
+    scalars.length()
+  } else {
+    points.length()
+  }
   let data : Array[Byte] = []
   let limit = (1N << 4095) - 1N
   for i in 0..<n {
@@ -126,7 +130,11 @@ fn msm_g1(scalars : Array[BigInt], points : Array[Bytes]) -> Value {
 
 ///|
 fn msm_g2(scalars : Array[BigInt], points : Array[Bytes]) -> Value {
-  let n = if scalars.length() < points.length() { scalars.length() } else { points.length() }
+  let n = if scalars.length() < points.length() {
+    scalars.length()
+  } else {
+    points.length()
+  }
   let data : Array[Byte] = []
   let limit = (1N << 4095) - 1N
   for i in 0..<n {
@@ -151,168 +159,213 @@ fn msm_g2(scalars : Array[BigInt], points : Array[Bytes]) -> Value {
 ///|
 fn eval_bls(tag : @uplc.BuiltinTag, args : Array[Value]) -> Value? {
   match tag {
-    @uplc.BuiltinTag::Bls12381G1Add => {
+    @uplc.BuiltinTag::Bls12381G1Add =>
       match (as_bls_g1(args[0]), as_bls_g1(args[1])) {
         (Some(a), Some(b)) => {
           let out = bls_out48()
-          if bls_g1_add(a, b, out) == 0 { Some(v_bls_g1(Bytes::from_array(out[:]))) } else { Some(v_err("bls12_381_G1_add :: invalid point")) }
+          if bls_g1_add(a, b, out) == 0 {
+            Some(v_bls_g1(Bytes::from_array(out[:])))
+          } else {
+            Some(v_err("bls12_381_G1_add :: invalid point"))
+          }
         }
         _ => Some(v_err("bls12_381_G1_add :: invalid arguments"))
       }
-    }
-    @uplc.BuiltinTag::Bls12381G1Neg => {
+    @uplc.BuiltinTag::Bls12381G1Neg =>
       match as_bls_g1(args[0]) {
         Some(a) => {
           let out = bls_out48()
-          if bls_g1_neg(a, out) == 0 { Some(v_bls_g1(Bytes::from_array(out[:]))) } else { Some(v_err("bls12_381_G1_neg :: invalid point")) }
+          if bls_g1_neg(a, out) == 0 {
+            Some(v_bls_g1(Bytes::from_array(out[:])))
+          } else {
+            Some(v_err("bls12_381_G1_neg :: invalid point"))
+          }
         }
         None => Some(v_err("bls12_381_G1_neg :: invalid argument"))
       }
-    }
-    @uplc.BuiltinTag::Bls12381G1ScalarMul => {
+    @uplc.BuiltinTag::Bls12381G1ScalarMul =>
       match (as_int(args[0]), as_bls_g1(args[1])) {
         (Some(n), Some(p)) => {
           let out = bls_out48()
-          if bls_g1_mul(p, bls_scalar_bytes(n), out) == 0 { Some(v_bls_g1(Bytes::from_array(out[:]))) } else { Some(v_err("bls12_381_G1_scalarMul :: invalid point")) }
+          if bls_g1_mul(p, bls_scalar_bytes(n), out) == 0 {
+            Some(v_bls_g1(Bytes::from_array(out[:])))
+          } else {
+            Some(v_err("bls12_381_G1_scalarMul :: invalid point"))
+          }
         }
         _ => Some(v_err("bls12_381_G1_scalarMul :: invalid arguments"))
       }
-    }
-    @uplc.BuiltinTag::Bls12381G1Equal => {
+    @uplc.BuiltinTag::Bls12381G1Equal =>
       match (as_bls_g1(args[0]), as_bls_g1(args[1])) {
         (Some(a), Some(b)) => {
           let r = bls_g1_equal(a, b)
-          if r < 0 { Some(v_err("bls12_381_G1_equal :: invalid point")) } else { Some(v_bool(r == 1)) }
+          if r < 0 {
+            Some(v_err("bls12_381_G1_equal :: invalid point"))
+          } else {
+            Some(v_bool(r == 1))
+          }
         }
         _ => Some(v_err("bls12_381_G1_equal :: invalid arguments"))
       }
-    }
-    @uplc.BuiltinTag::Bls12381G1Compress => {
+    @uplc.BuiltinTag::Bls12381G1Compress =>
       match as_bls_g1(args[0]) {
         Some(a) => {
           let out = bls_out48()
-          if bls_g1_canon(a, out) == 0 { Some(v_bytes(Bytes::from_array(out[:]))) } else { Some(v_err("bls12_381_G1_compress :: invalid point")) }
+          if bls_g1_canon(a, out) == 0 {
+            Some(v_bytes(Bytes::from_array(out[:])))
+          } else {
+            Some(v_err("bls12_381_G1_compress :: invalid point"))
+          }
         }
         None => Some(v_err("bls12_381_G1_compress :: invalid argument"))
       }
-    }
-    @uplc.BuiltinTag::Bls12381G1Uncompress => {
+    @uplc.BuiltinTag::Bls12381G1Uncompress =>
       match as_bytes(args[0]) {
         Some(a) => {
           let out = bls_out48()
-          if bls_g1_canon(a, out) == 0 { Some(v_bls_g1(Bytes::from_array(out[:]))) } else { Some(v_err("bls12_381_G1_uncompress :: invalid point")) }
+          if bls_g1_canon(a, out) == 0 {
+            Some(v_bls_g1(Bytes::from_array(out[:])))
+          } else {
+            Some(v_err("bls12_381_G1_uncompress :: invalid point"))
+          }
         }
         None => Some(v_err("bls12_381_G1_uncompress :: invalid argument"))
       }
-    }
-    @uplc.BuiltinTag::Bls12381G1HashToGroup => {
+    @uplc.BuiltinTag::Bls12381G1HashToGroup =>
       match (as_bytes(args[0]), as_bytes(args[1])) {
         (Some(msg), Some(dst)) => {
           let out = bls_out48()
-          if bls_g1_hash(msg, msg.length(), dst, dst.length(), out) == 0 { Some(v_bls_g1(Bytes::from_array(out[:]))) } else { Some(v_err("bls12_381_G1_hashToGroup :: failed")) }
+          if bls_g1_hash(msg, msg.length(), dst, dst.length(), out) == 0 {
+            Some(v_bls_g1(Bytes::from_array(out[:])))
+          } else {
+            Some(v_err("bls12_381_G1_hashToGroup :: failed"))
+          }
         }
         _ => Some(v_err("bls12_381_G1_hashToGroup :: invalid arguments"))
       }
-    }
-    @uplc.BuiltinTag::Bls12381G2Add => {
+    @uplc.BuiltinTag::Bls12381G2Add =>
       match (as_bls_g2(args[0]), as_bls_g2(args[1])) {
         (Some(a), Some(b)) => {
           let out = bls_out96()
-          if bls_g2_add(a, b, out) == 0 { Some(v_bls_g2(Bytes::from_array(out[:]))) } else { Some(v_err("bls12_381_G2_add :: invalid point")) }
+          if bls_g2_add(a, b, out) == 0 {
+            Some(v_bls_g2(Bytes::from_array(out[:])))
+          } else {
+            Some(v_err("bls12_381_G2_add :: invalid point"))
+          }
         }
         _ => Some(v_err("bls12_381_G2_add :: invalid arguments"))
       }
-    }
-    @uplc.BuiltinTag::Bls12381G2Neg => {
+    @uplc.BuiltinTag::Bls12381G2Neg =>
       match as_bls_g2(args[0]) {
         Some(a) => {
           let out = bls_out96()
-          if bls_g2_neg(a, out) == 0 { Some(v_bls_g2(Bytes::from_array(out[:]))) } else { Some(v_err("bls12_381_G2_neg :: invalid point")) }
+          if bls_g2_neg(a, out) == 0 {
+            Some(v_bls_g2(Bytes::from_array(out[:])))
+          } else {
+            Some(v_err("bls12_381_G2_neg :: invalid point"))
+          }
         }
         None => Some(v_err("bls12_381_G2_neg :: invalid argument"))
       }
-    }
-    @uplc.BuiltinTag::Bls12381G2ScalarMul => {
+    @uplc.BuiltinTag::Bls12381G2ScalarMul =>
       match (as_int(args[0]), as_bls_g2(args[1])) {
         (Some(n), Some(p)) => {
           let out = bls_out96()
-          if bls_g2_mul(p, bls_scalar_bytes(n), out) == 0 { Some(v_bls_g2(Bytes::from_array(out[:]))) } else { Some(v_err("bls12_381_G2_scalarMul :: invalid point")) }
+          if bls_g2_mul(p, bls_scalar_bytes(n), out) == 0 {
+            Some(v_bls_g2(Bytes::from_array(out[:])))
+          } else {
+            Some(v_err("bls12_381_G2_scalarMul :: invalid point"))
+          }
         }
         _ => Some(v_err("bls12_381_G2_scalarMul :: invalid arguments"))
       }
-    }
-    @uplc.BuiltinTag::Bls12381G2Equal => {
+    @uplc.BuiltinTag::Bls12381G2Equal =>
       match (as_bls_g2(args[0]), as_bls_g2(args[1])) {
         (Some(a), Some(b)) => {
           let r = bls_g2_equal(a, b)
-          if r < 0 { Some(v_err("bls12_381_G2_equal :: invalid point")) } else { Some(v_bool(r == 1)) }
+          if r < 0 {
+            Some(v_err("bls12_381_G2_equal :: invalid point"))
+          } else {
+            Some(v_bool(r == 1))
+          }
         }
         _ => Some(v_err("bls12_381_G2_equal :: invalid arguments"))
       }
-    }
-    @uplc.BuiltinTag::Bls12381G2Compress => {
+    @uplc.BuiltinTag::Bls12381G2Compress =>
       match as_bls_g2(args[0]) {
         Some(a) => {
           let out = bls_out96()
-          if bls_g2_canon(a, out) == 0 { Some(v_bytes(Bytes::from_array(out[:]))) } else { Some(v_err("bls12_381_G2_compress :: invalid point")) }
+          if bls_g2_canon(a, out) == 0 {
+            Some(v_bytes(Bytes::from_array(out[:])))
+          } else {
+            Some(v_err("bls12_381_G2_compress :: invalid point"))
+          }
         }
         None => Some(v_err("bls12_381_G2_compress :: invalid argument"))
       }
-    }
-    @uplc.BuiltinTag::Bls12381G2Uncompress => {
+    @uplc.BuiltinTag::Bls12381G2Uncompress =>
       match as_bytes(args[0]) {
         Some(a) => {
           let out = bls_out96()
-          if bls_g2_canon(a, out) == 0 { Some(v_bls_g2(Bytes::from_array(out[:]))) } else { Some(v_err("bls12_381_G2_uncompress :: invalid point")) }
+          if bls_g2_canon(a, out) == 0 {
+            Some(v_bls_g2(Bytes::from_array(out[:])))
+          } else {
+            Some(v_err("bls12_381_G2_uncompress :: invalid point"))
+          }
         }
         None => Some(v_err("bls12_381_G2_uncompress :: invalid argument"))
       }
-    }
-    @uplc.BuiltinTag::Bls12381G2HashToGroup => {
+    @uplc.BuiltinTag::Bls12381G2HashToGroup =>
       match (as_bytes(args[0]), as_bytes(args[1])) {
         (Some(msg), Some(dst)) => {
           let out = bls_out96()
-          if bls_g2_hash(msg, msg.length(), dst, dst.length(), out) == 0 { Some(v_bls_g2(Bytes::from_array(out[:]))) } else { Some(v_err("bls12_381_G2_hashToGroup :: failed")) }
+          if bls_g2_hash(msg, msg.length(), dst, dst.length(), out) == 0 {
+            Some(v_bls_g2(Bytes::from_array(out[:])))
+          } else {
+            Some(v_err("bls12_381_G2_hashToGroup :: failed"))
+          }
         }
         _ => Some(v_err("bls12_381_G2_hashToGroup :: invalid arguments"))
       }
-    }
-    @uplc.BuiltinTag::Bls12381MillerLoop => {
+    @uplc.BuiltinTag::Bls12381MillerLoop =>
       match (as_bls_g1(args[0]), as_bls_g2(args[1])) {
         (Some(a), Some(b)) => {
           let out = bls_out576()
-          if bls_miller(a, b, out) == 0 { Some(v_bls_ml(Bytes::from_array(out[:]))) } else { Some(v_err("bls12_381_millerLoop :: invalid point")) }
+          if bls_miller(a, b, out) == 0 {
+            Some(v_bls_ml(Bytes::from_array(out[:])))
+          } else {
+            Some(v_err("bls12_381_millerLoop :: invalid point"))
+          }
         }
         _ => Some(v_err("bls12_381_millerLoop :: invalid arguments"))
       }
-    }
-    @uplc.BuiltinTag::Bls12381MulMlResult => {
+    @uplc.BuiltinTag::Bls12381MulMlResult =>
       match (as_bls_ml(args[0]), as_bls_ml(args[1])) {
         (Some(a), Some(b)) => {
           let out = bls_out576()
-          if bls_mul_ml(a, b, out) == 0 { Some(v_bls_ml(Bytes::from_array(out[:]))) } else { Some(v_err("bls12_381_mulMlResult :: failed")) }
+          if bls_mul_ml(a, b, out) == 0 {
+            Some(v_bls_ml(Bytes::from_array(out[:])))
+          } else {
+            Some(v_err("bls12_381_mulMlResult :: failed"))
+          }
         }
         _ => Some(v_err("bls12_381_mulMlResult :: invalid arguments"))
       }
-    }
-    @uplc.BuiltinTag::Bls12381FinalVerify => {
+    @uplc.BuiltinTag::Bls12381FinalVerify =>
       match (as_bls_ml(args[0]), as_bls_ml(args[1])) {
         (Some(a), Some(b)) => Some(v_bool(bls_final_verify(a, b) == 1))
         _ => Some(v_err("bls12_381_finalVerify :: invalid arguments"))
       }
-    }
-    @uplc.BuiltinTag::Bls12381G1MultiScalarMul => {
+    @uplc.BuiltinTag::Bls12381G1MultiScalarMul =>
       match (as_int_list(args[0]), as_g1_list(args[1])) {
         (Some(scalars), Some(points)) => Some(msm_g1(scalars, points))
         _ => Some(v_err("bls12_381_G1_multiScalarMul :: invalid arguments"))
       }
-    }
-    @uplc.BuiltinTag::Bls12381G2MultiScalarMul => {
+    @uplc.BuiltinTag::Bls12381G2MultiScalarMul =>
       match (as_int_list(args[0]), as_g2_list(args[1])) {
         (Some(scalars), Some(points)) => Some(msm_g2(scalars, points))
         _ => Some(v_err("bls12_381_G2_multiScalarMul :: invalid arguments"))
       }
-    }
     _ => None
   }
 }

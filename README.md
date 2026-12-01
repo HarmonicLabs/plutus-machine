@@ -15,7 +15,7 @@ TypeScript package, npm workspace, or Node tooling.
 | Non-BLS success cases | 597/597 results + exact budgets |
 | BLS12-381 success cases | 127/127 results + exact budgets |
 | Flat benchmark scripts decoded | 78/78 |
-| Tests | 30/30 native |
+| Tests | 31/31 native |
 
 The machine is native-first. BLS12-381 and the conformance file runner use
 native-only facilities.

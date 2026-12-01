@@ -34,4 +34,3 @@ pub fn default_machine_costs() -> MachineCosts {
     ],
   }
 }
-

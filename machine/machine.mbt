@@ -15,7 +15,7 @@ pub fn EvalResult::budget(self : EvalResult) -> @core.ExBudget {
 }
 
 ///|
-fn term_tag(term : @uplc.Term) -> Int {
+fn term_tag(term : @uplc.Term) -> Int32 {
   match term {
     @uplc.Term::Var(_) => 0
     @uplc.Term::Delay(_) => 1
@@ -32,7 +32,7 @@ fn term_tag(term : @uplc.Term) -> Int {
 
 ///|
 fn spent_budget(
-  counts : Array[Int],
+  counts : Array[Int32],
   costs : @costs.MachineCosts,
   spent : @core.ExBudget,
 ) -> @core.ExBudget {
@@ -47,8 +47,16 @@ fn spent_budget(
   }
   let max = @core.i64_max()
   @core.ExBudget::new(
-    if cpu > max { max } else { cpu },
-    if mem > max { max } else { mem },
+    if cpu > max {
+      max
+    } else {
+      cpu
+    },
+    if mem > max {
+      max
+    } else {
+      mem
+    },
   )
 }
 
@@ -60,7 +68,7 @@ pub fn eval(term : @uplc.Term) -> Value {
 ///|
 pub fn eval_with_budget(term : @uplc.Term) -> EvalResult {
   let costs = @costs.default_machine_costs()
-  let counts : Array[Int] = [0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+  let counts : Array[Int32] = [0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
   let spent = @core.ExBudget::zero()
   let mut state : State = State::Compute(Context::NoFrame, Env::Nil, term)
   while true {
@@ -70,17 +78,14 @@ pub fn eval_with_budget(term : @uplc.Term) -> EvalResult {
         counts[tag] = counts[tag] + 1
         state = compute(ctx, env, t)
       }
-      State::Return(ctx, value) => {
+      State::Return(ctx, value) =>
         match value {
-          Value::Error(_) => {
-            return { value: value, budget: spent_budget(counts, costs, spent) }
-          }
+          Value::Error(_) =>
+            return { value, budget: spent_budget(counts, costs, spent), }
           _ => state = return_compute(ctx, value, spent)
         }
-      }
-      State::Done(value) => {
-        return { value: value, budget: spent_budget(counts, costs, spent) }
-      }
+      State::Done(value) =>
+        return { value, budget: spent_budget(counts, costs, spent), }
     }
   }
   {
@@ -92,25 +97,21 @@ pub fn eval_with_budget(term : @uplc.Term) -> EvalResult {
 ///|
 fn compute(ctx : Context, env : Env, term : @uplc.Term) -> State {
   match term {
-    @uplc.Term::Var(dbn) => {
+    @uplc.Term::Var(dbn) =>
       match lookup_env(env, dbn) {
         Some(value) => State::Return(ctx, value)
         None => State::Done(Value::Error(@core.cek_unbound_variable()))
       }
-    }
     @uplc.Term::Const(c) => State::Return(ctx, Value::Const(c))
     @uplc.Term::Lambda(body) => State::Return(ctx, Value::Lambda(body, env))
     @uplc.Term::Delay(delayed) => State::Return(ctx, Value::Delay(delayed, env))
-    @uplc.Term::Force(forced) => {
+    @uplc.Term::Force(forced) =>
       State::Compute(Context::FrameForce(ctx), env, forced)
-    }
-    @uplc.Term::Apply(func, arg) => {
+    @uplc.Term::Apply(func, arg) =>
       State::Compute(Context::FrameAwaitFunTerm(arg, env, ctx), env, func)
-    }
-    @uplc.Term::Builtin(tag) => {
+    @uplc.Term::Builtin(tag) =>
       State::Return(ctx, Value::PartialBuiltin(tag, [], 0))
-    }
-    @uplc.Term::Constr(index, fields) => {
+    @uplc.Term::Constr(index, fields) =>
       if fields.length() == 0 {
         State::Return(ctx, Value::Constr(index, []))
       } else {
@@ -121,33 +122,31 @@ fn compute(ctx : Context, env : Env, term : @uplc.Term) -> State {
           fields[0],
         )
       }
-    }
-    @uplc.Term::Case(scrutinee, continuations) => {
+    @uplc.Term::Case(scrutinee, continuations) =>
       State::Compute(
         Context::FrameCases(env, continuations, ctx),
         env,
         scrutinee,
       )
-    }
-    @uplc.Term::Error => {
+    @uplc.Term::Error =>
       State::Done(Value::Error(@core.cek_other("uplc error")))
-    }
   }
 }
 
 ///|
-fn return_compute(ctx : Context, value : Value, spent : @core.ExBudget) -> State {
+fn return_compute(
+  ctx : Context,
+  value : Value,
+  spent : @core.ExBudget,
+) -> State {
   match ctx {
     Context::NoFrame => State::Done(value)
-    Context::FrameAwaitFunTerm(arg_term, env, parent) => {
+    Context::FrameAwaitFunTerm(arg_term, env, parent) =>
       State::Compute(Context::FrameAwaitArg(value, parent), env, arg_term)
-    }
-    Context::FrameAwaitArg(arg_value, parent) => {
+    Context::FrameAwaitArg(arg_value, parent) =>
       apply_evaluate(parent, arg_value, value, spent)
-    }
-    Context::FrameAwaitFunValue(arg_value, parent) => {
+    Context::FrameAwaitFunValue(arg_value, parent) =>
       apply_evaluate(parent, value, arg_value, spent)
-    }
     Context::FrameForce(parent) => force_evaluate(parent, value)
     Context::FrameConstr(index, branches, resolved, env, parent) => {
       resolved.push(value)
@@ -166,19 +165,17 @@ fn return_compute(ctx : Context, value : Value, spent : @core.ExBudget) -> State
     Context::FrameCases(env, branches, parent) => {
       let (index, fields) = match value {
         Value::Constr(index, fields) => (index, fields)
-        Value::Const(c) => {
+        Value::Const(c) =>
           try constant_to_untagged_constr(c, branches.length()) catch {
             e => return State::Done(Value::Error(e))
           } noraise {
             pair => pair
           }
-        }
         Value::Error(e) => return State::Done(Value::Error(e))
-        _ => {
+        _ =>
           return State::Done(
             Value::Error(@core.cek_other("case: expected constr or constant")),
           )
-        }
       }
       let index_num = index.to_int()
       if index_num < 0 || index_num >= branches.length() {
@@ -186,17 +183,24 @@ fn return_compute(ctx : Context, value : Value, spent : @core.ExBudget) -> State
           Value::Error(@core.cek_other("case: constructor index out of range")),
         )
       }
-      State::Compute(transfer_arg_stack(fields, parent), env, branches[index_num])
+      State::Compute(
+        transfer_arg_stack(fields, parent),
+        env,
+        branches[index_num],
+      )
     }
   }
 }
 
 ///|
-fn apply_evaluate(ctx : Context, fun : Value, arg : Value, spent : @core.ExBudget) -> State {
+fn apply_evaluate(
+  ctx : Context,
+  fun : Value,
+  arg : Value,
+  spent : @core.ExBudget,
+) -> State {
   match fun {
-    Value::Lambda(body, env) => {
-      State::Compute(ctx, extend_env(env, arg), body)
-    }
+    Value::Lambda(body, env) => State::Compute(ctx, extend_env(env, arg), body)
     Value::PartialBuiltin(tag, args, forces) => {
       let expected_forces = @uplc.builtin_tag_n_required_forces(tag)
       if forces < expected_forces {
@@ -212,9 +216,7 @@ fn apply_evaluate(ctx : Context, fun : Value, arg : Value, spent : @core.ExBudge
         State::Return(ctx, Value::PartialBuiltin(tag, new_args, forces))
       }
     }
-    _ => {
-      State::Done(Value::Error(@core.cek_other("apply: non-function value")))
-    }
+    _ => State::Done(Value::Error(@core.cek_other("apply: non-function value")))
   }
 }
 
@@ -235,4 +237,3 @@ fn force_evaluate(ctx : Context, value : Value) -> State {
     _ => State::Done(Value::Error(@core.cek_other("force: non-delay value")))
   }
 }
-

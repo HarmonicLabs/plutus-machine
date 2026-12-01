@@ -11,7 +11,10 @@ test "cbor encode vectors" {
     content="d87a9f01ff",
   )
   inspect(@hex.encode(data_to_cbor(data_list([]))[:]), content="80")
-  inspect(@hex.encode(data_to_cbor(data_list([data_i(1N)]))[:]), content="9f01ff")
+  inspect(
+    @hex.encode(data_to_cbor(data_list([data_i(1N)]))[:]),
+    content="9f01ff",
+  )
   inspect(@hex.encode(data_to_cbor(data_map([]))[:]), content="a0")
   inspect(
     @hex.encode(data_to_cbor(data_map([(data_i(1N), data_b(b""))]))[:]),
@@ -40,7 +43,9 @@ test "cbor roundtrip" {
   for value in values {
     let encoded = data_to_cbor(value)
     let decoded = data_from_cbor(encoded)
-    inspect(@hex.encode(data_to_cbor(decoded)[:]), content=@hex.encode(encoded[:]))
+    inspect(
+      @hex.encode(data_to_cbor(decoded)[:]),
+      content=@hex.encode(encoded[:]),
+    )
   }
 }
-

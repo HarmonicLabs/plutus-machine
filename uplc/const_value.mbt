@@ -25,7 +25,7 @@ pub struct Constant {
 
 ///|
 pub fn constant(ty : ConstType, value : ConstValue) -> Constant {
-  { ty: ty, value: value }
+  { ty, value, }
 }
 
 ///|
@@ -92,4 +92,3 @@ pub fn const_value_ledger(value : @data.LedgerValue) -> ConstValue {
 pub fn const_value_bls_ml(bytes : Bytes) -> ConstValue {
   BlsMl(bytes)
 }
-

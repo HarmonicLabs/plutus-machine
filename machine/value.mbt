@@ -11,7 +11,7 @@ pub enum Value {
   Lambda(@uplc.Term, Env)
   Delay(@uplc.Term, Env)
   Constr(BigInt, Array[Value])
-  PartialBuiltin(@uplc.BuiltinTag, Array[Value], Int)
+  PartialBuiltin(@uplc.BuiltinTag, Array[Value], Int32)
   Error(@core.CekError)
 }
 
@@ -21,7 +21,7 @@ pub fn extend_env(env : Env, value : Value) -> Env {
 }
 
 ///|
-pub fn lookup_env(env : Env, dbn : Int) -> Value? {
+pub fn lookup_env(env : Env, dbn : Int32) -> Value? {
   let mut current = env
   let mut i = dbn
   while true {
@@ -38,4 +38,3 @@ pub fn lookup_env(env : Env, dbn : Int) -> Value? {
   }
   return None
 }
-

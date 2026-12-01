@@ -1,5 +1,5 @@
 ///|
-pub fn builtin_n_args(tag : BuiltinTag) -> Int {
+pub fn builtin_n_args(tag : BuiltinTag) -> Int32 {
   match tag {
     AddInteger => 2
     SubtractInteger => 2
@@ -104,4 +104,3 @@ pub fn builtin_n_args(tag : BuiltinTag) -> Int {
     ScaleValue => 2
   }
 }
-

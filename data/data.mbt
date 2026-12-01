@@ -39,7 +39,7 @@ pub fn data_b(bytes : Bytes) -> Data {
 
 ///|
 /// Constructor tag of a `Data` node (the order used by `chooseData`).
-pub fn data_tag(data : Data) -> Int {
+pub fn data_tag(data : Data) -> Int32 {
   match data {
     Constr(_, _) => 0
     Map(_) => 1
@@ -48,4 +48,3 @@ pub fn data_tag(data : Data) -> Int {
     B(_) => 4
   }
 }
-

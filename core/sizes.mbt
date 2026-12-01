@@ -47,13 +47,21 @@ pub fn byte_count_to_size(n : BigInt) -> BigInt {
 pub fn int_to_literal_size(n : BigInt) -> BigInt {
   let abs = if n < 0N { -n } else { n }
   let max = i64_max()
-  if abs > max { max } else { abs }
+  if abs > max {
+    max
+  } else {
+    abs
+  }
 }
 
 ///|
 pub fn saturated(cost : BigInt) -> BigInt {
   let max = i64_max()
-  if cost > max { max } else { cost }
+  if cost > max {
+    max
+  } else {
+    cost
+  }
 }
 
 ///|
@@ -66,22 +74,19 @@ pub fn data_node_count(data : @data.Data) -> BigInt {
     let top = stack.pop().unwrap()
     nodes = nodes + 1
     match top {
-      @data.Data::Constr(_, fields) => {
+      @data.Data::Constr(_, fields) =>
         for field in fields {
           stack.push(field)
         }
-      }
-      @data.Data::Map(entries) => {
+      @data.Data::Map(entries) =>
         for (key, value) in entries {
           stack.push(key)
           stack.push(value)
         }
-      }
-      @data.Data::List(elements) => {
+      @data.Data::List(elements) =>
         for element in elements {
           stack.push(element)
         }
-      }
       @data.Data::I(_) | @data.Data::B(_) => ()
     }
   }
@@ -97,22 +102,19 @@ pub fn data_to_size(data : @data.Data) -> BigInt {
     let top = stack.pop().unwrap()
     total = total + 4N
     match top {
-      @data.Data::Constr(_, fields) => {
+      @data.Data::Constr(_, fields) =>
         for field in fields {
           stack.push(field)
         }
-      }
-      @data.Data::Map(entries) => {
+      @data.Data::Map(entries) =>
         for (key, value) in entries {
           stack.push(key)
           stack.push(value)
         }
-      }
-      @data.Data::List(elements) => {
+      @data.Data::List(elements) =>
         for element in elements {
           stack.push(element)
         }
-      }
       @data.Data::I(n) => total = total + int_to_size(n)
       @data.Data::B(bytes) => total = total + bytes_to_size(bytes)
     }
@@ -167,4 +169,3 @@ pub fn ledger_value_max_depth(value : @data.LedgerValue) -> BigInt {
   }
   log_outer + log_inner
 }
-

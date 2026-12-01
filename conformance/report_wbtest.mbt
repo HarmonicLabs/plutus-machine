@@ -71,4 +71,3 @@ test "2026 suite report" {
   inspect(matched, content="597")
   inspect(budget_matched, content="597")
 }
-

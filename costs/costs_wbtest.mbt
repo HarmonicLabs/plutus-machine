@@ -37,4 +37,3 @@ test "builtin cost lookup" {
     _ => fail("unexpected AddInteger mem cost shape")
   }
 }
-

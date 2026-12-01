@@ -1,8 +1,7 @@
 ///|
 fn find_root() -> String raise {
   let candidates : Array[String] = [
-    "../testdata/plutus_conformance_2026",
-    "../../testdata/plutus_conformance_2026",
+    "../testdata/plutus_conformance_2026", "../../testdata/plutus_conformance_2026",
     "testdata/plutus_conformance_2026",
   ]
   for c in candidates {
@@ -41,9 +40,7 @@ fn strip_comments(text : String) -> String {
 
 ///|
 test "all conformance fixtures parse" {
-  let root = find_root() catch {
-    _ => fail("fixture root not found")
-  }
+  let root = find_root() catch { _ => fail("fixture root not found") }
   let files : Array[String] = []
   walk(root, files) catch {
     _ => fail("walk failed")
@@ -61,23 +58,27 @@ test "all conformance fixtures parse" {
       parse_errors = parse_errors + 1
     } else if expected.has_prefix("evaluation failure") {
       eval_expected = eval_expected + 1
-      try {
-        ignore(@uplc.parse_uplc_text(
-          @fs.read_file_to_string(path) catch {
-            _ => fail("cannot read fixture")
-          },
-        ))
-      } catch {
+      try
+        ignore(
+          @uplc.parse_uplc_text(
+            @fs.read_file_to_string(path) catch {
+              _ => fail("cannot read fixture")
+            },
+          ),
+        )
+      catch {
         _ => ()
       } noraise {
         _ => ()
       }
     } else {
-      ignore(@uplc.parse_uplc_text(
-        @fs.read_file_to_string(path) catch {
-          _ => fail("cannot read fixture")
-        },
-      ))
+      ignore(
+        @uplc.parse_uplc_text(
+          @fs.read_file_to_string(path) catch {
+            _ => fail("cannot read fixture")
+          },
+        ),
+      )
       parsed = parsed + 1
     }
   }
@@ -90,9 +91,7 @@ test "all conformance fixtures parse" {
 ///|
 test "all flat bench scripts decode" {
   let candidates : Array[String] = [
-    "../testdata/bench",
-    "../../testdata/bench",
-    "testdata/bench",
+    "../testdata/bench", "../../testdata/bench", "testdata/bench",
   ]
   let mut bench = ""
   for c in candidates {
@@ -118,4 +117,3 @@ test "all flat bench scripts decode" {
   }
   inspect(files.length(), content="78")
 }
-

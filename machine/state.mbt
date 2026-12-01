@@ -4,4 +4,3 @@ pub enum State {
   Return(Context, Value)
   Done(Value)
 }
-

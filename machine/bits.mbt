@@ -4,7 +4,7 @@ fn bytes_from_fixed(out : FixedArray[Byte]) -> Bytes {
 }
 
 ///|
-fn extend_bytes(bs : Bytes, len : Int, fill : Bool) -> Bytes {
+fn extend_bytes(bs : Bytes, len : Int32, fill : Bool) -> Bytes {
   if bs.length() >= len {
     return bs
   }
@@ -21,11 +21,17 @@ fn extend_bytes(bs : Bytes, len : Int, fill : Bool) -> Bytes {
 }
 
 ///|
-fn bitwise_bytes(fill : Bool, a : Bytes, b : Bytes, mode : Int) -> Bytes {
+fn bitwise_bytes(fill : Bool, a : Bytes, b : Bytes, mode : Int32) -> Bytes {
   let len = if fill {
-    if a.length() > b.length() { a.length() } else { b.length() }
+    if a.length() > b.length() {
+      a.length()
+    } else {
+      b.length()
+    }
+  } else if a.length() < b.length() {
+    a.length()
   } else {
-    if a.length() < b.length() { a.length() } else { b.length() }
+    b.length()
   }
   let pad = if mode == 0 { true } else { false }
   let left = extend_bytes(a, len, pad)
@@ -45,7 +51,7 @@ fn bitwise_bytes(fill : Bool, a : Bytes, b : Bytes, mode : Int) -> Bytes {
 }
 
 ///|
-fn read_bit_at(bs : Bytes, i : Int) -> Bool? {
+fn read_bit_at(bs : Bytes, i : Int32) -> Bool? {
   let n_bits = bs.length() * 8
   if i < 0 || i >= n_bits {
     return None
@@ -57,7 +63,7 @@ fn read_bit_at(bs : Bytes, i : Int) -> Bool? {
 }
 
 ///|
-fn write_bit_at(bs : FixedArray[Byte], i : Int, bit : Bool) -> Bool {
+fn write_bit_at(bs : FixedArray[Byte], i : Int32, bit : Bool) -> Bool {
   let n_bits = bs.length() * 8
   if i < 0 || i >= n_bits {
     return false
@@ -69,7 +75,7 @@ fn write_bit_at(bs : FixedArray[Byte], i : Int, bit : Bool) -> Bool {
   let next = if bit {
     byte | (1 << i_bit)
   } else {
-    byte & (((1 << i_bit) ^ 0xff))
+    byte & ((1 << i_bit) ^ 0xff)
   }
   bs[byte_index] = next.to_byte()
   true
@@ -99,11 +105,13 @@ fn shift_bytes(bs : Bytes, k : BigInt) -> Bytes {
     if bit_shifts > 0 {
       for i in 0..<(len - byte_shifts - 1) {
         out[i] = (((out[i].to_int() << bit_shifts) & 0xff) |
-          (out[i + 1].to_int() >> (8 - bit_shifts))).to_byte()
+        (out[i + 1].to_int() >> (8 - bit_shifts))).to_byte()
       }
       if len - byte_shifts > 0 {
-        out[len - byte_shifts - 1] =
-          ((out[len - byte_shifts - 1].to_int() << bit_shifts) & 0xff).to_byte()
+        out[len - byte_shifts - 1] = ((
+          out[len - byte_shifts - 1].to_int() << bit_shifts
+        ) &
+        0xff).to_byte()
       }
     }
     for i in (len - byte_shifts)..<len {
@@ -119,7 +127,7 @@ fn shift_bytes(bs : Bytes, k : BigInt) -> Bytes {
       let mut i = len - 1
       while i > byte_shifts {
         out[i] = ((out[i].to_int() >> bit_shifts) |
-          ((out[i - 1].to_int() & ((1 << bit_shifts) - 1)) << (8 - bit_shifts))).to_byte()
+        ((out[i - 1].to_int() & ((1 << bit_shifts) - 1)) << (8 - bit_shifts))).to_byte()
         i = i - 1
       }
       if byte_shifts < len {
@@ -153,15 +161,14 @@ fn rotate_bytes(bs : Bytes, k : BigInt) -> Bytes {
       out[i] = here.to_byte()
     } else {
       let next = bs[(i + byte_shift + 1) % len].to_int()
-      out[i] = (((here << bit_shift) & 0xff) |
-        (next >> (8 - bit_shift))).to_byte()
+      out[i] = (((here << bit_shift) & 0xff) | (next >> (8 - bit_shift))).to_byte()
     }
   }
   bytes_from_fixed(out)
 }
 
 ///|
-fn count_set_bits(bs : Bytes) -> Int {
+fn count_set_bits(bs : Bytes) -> Int32 {
   let mut total = 0
   for byte in bs {
     let mut b = byte.to_int()
@@ -174,7 +181,7 @@ fn count_set_bits(bs : Bytes) -> Int {
 }
 
 ///|
-fn find_first_set_bit(bs : Bytes) -> Int {
+fn find_first_set_bit(bs : Bytes) -> Int32 {
   let last = bs.length() - 1
   let mut i = last
   while i >= 0 {
@@ -194,4 +201,3 @@ fn find_first_set_bit(bs : Bytes) -> Int {
   }
   -1
 }
-

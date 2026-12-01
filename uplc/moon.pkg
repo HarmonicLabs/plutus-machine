@@ -1,5 +1,5 @@
 import {
-  "harmoniclabs/plutus_machine/data" @data,
+  "harmoniclabs/plutus_machine/data",
   "moonbitlang/core/encoding/hex",
   "moonbitlang/core/encoding/utf8",
   "moonbitlang/core/string",

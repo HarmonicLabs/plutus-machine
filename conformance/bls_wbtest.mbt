@@ -1,8 +1,6 @@
 ///|
 test "BLS fixtures: results and budgets" {
-  let root = find_root() catch {
-    _ => fail("fixture root not found")
-  }
+  let root = find_root() catch { _ => fail("fixture root not found") }
   let files : Array[String] = []
   walk(root, files) catch {
     _ => fail("walk failed")
@@ -25,7 +23,8 @@ test "BLS fixtures: results and budgets" {
         _ => fail("cannot read expected")
       },
     )
-    if expected.has_prefix("parse error") || expected.has_prefix("evaluation failure") {
+    if expected.has_prefix("parse error") ||
+      expected.has_prefix("evaluation failure") {
       continue
     }
     total = total + 1
@@ -51,15 +50,14 @@ test "BLS fixtures: results and budgets" {
         first = path
       }
     } catch {
-      _ => if first == "" {
-        first = path
-      }
+      _ => if first == "" { first = path }
     } noraise {
       _ => ()
     }
   }
-  println("BLS: total=\{total} matched=\{matched} budgets=\{budget_matched} first=\{first}")
+  println(
+    "BLS: total=\{total} matched=\{matched} budgets=\{budget_matched} first=\{first}",
+  )
   inspect(matched, content="127")
   inspect(budget_matched, content="127")
 }
-

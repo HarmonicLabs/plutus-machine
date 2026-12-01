@@ -4,7 +4,7 @@ fn bytes_eq(a : Bytes, b : Bytes) -> Bool {
 }
 
 ///|
-fn bytes_cmp(a : Bytes, b : Bytes) -> Int {
+fn bytes_cmp(a : Bytes, b : Bytes) -> Int32 {
   Bytes::compare(a, b).to_int()
 }
 
@@ -102,7 +102,10 @@ fn ledger_insert_token(
 }
 
 ///|
-fn ledger_union(a : @data.LedgerValue, b : @data.LedgerValue) -> @data.LedgerValue raise {
+fn ledger_union(
+  a : @data.LedgerValue,
+  b : @data.LedgerValue,
+) -> @data.LedgerValue raise {
   let qmax = (1N << 127) - 1N
   let qmin = -(1N << 127)
   let merge_tokens = fn(
@@ -306,4 +309,3 @@ fn ledger_of_data(data : @data.Data) -> @data.LedgerValue raise {
     _ => raise @core.cek_other("unValueData :: expected map")
   }
 }
-
