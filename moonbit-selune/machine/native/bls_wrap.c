@@ -1,4 +1,4 @@
-#include "/home/bakon/.local/include/blst.h"
+#include "blst/bindings/blst.h"
 #include <string.h>
 
 static int g1_load(blst_p1 *out, const unsigned char in[48]) {
