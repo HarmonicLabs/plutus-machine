@@ -63,6 +63,10 @@ pub fn const_type_pair_second(Array[ConstTyTag]) -> Array[ConstTyTag]
 
 pub fn const_value_array(Array[ConstValue]) -> ConstValue
 
+pub fn const_value_bls_g1(Bytes) -> ConstValue
+
+pub fn const_value_bls_g2(Bytes) -> ConstValue
+
 pub fn const_value_bls_ml(Bytes) -> ConstValue
 
 pub fn const_value_bool(Bool) -> ConstValue
