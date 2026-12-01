@@ -1,36 +1,53 @@
 ///|
+#borrow(a, b, out)
 extern "c" fn bls_g1_add(a : Bytes, b : Bytes, out : FixedArray[Byte]) -> Int = "mb_bls_g1_add"
 ///|
+#borrow(a, out)
 extern "c" fn bls_g1_neg(a : Bytes, out : FixedArray[Byte]) -> Int = "mb_bls_g1_neg"
 ///|
+#borrow(a, s, out)
 extern "c" fn bls_g1_mul(a : Bytes, s : Bytes, out : FixedArray[Byte]) -> Int = "mb_bls_g1_mul"
 ///|
+#borrow(a, b)
 extern "c" fn bls_g1_equal(a : Bytes, b : Bytes) -> Int = "mb_bls_g1_equal"
 ///|
+#borrow(msg, dst, out)
 extern "c" fn bls_g1_hash(msg : Bytes, dst : Bytes, out : FixedArray[Byte]) -> Int = "mb_bls_g1_hash"
 ///|
+#borrow(a, out)
 extern "c" fn bls_g1_canon(a : Bytes, out : FixedArray[Byte]) -> Int = "mb_bls_g1_canon"
 ///|
+#borrow(data, out)
 extern "c" fn bls_g1_msm(data : Bytes, n : Int, out : FixedArray[Byte]) -> Int = "mb_bls_g1_msm"
 ///|
+#borrow(a, b, out)
 extern "c" fn bls_g2_add(a : Bytes, b : Bytes, out : FixedArray[Byte]) -> Int = "mb_bls_g2_add"
 ///|
+#borrow(a, out)
 extern "c" fn bls_g2_neg(a : Bytes, out : FixedArray[Byte]) -> Int = "mb_bls_g2_neg"
 ///|
+#borrow(a, s, out)
 extern "c" fn bls_g2_mul(a : Bytes, s : Bytes, out : FixedArray[Byte]) -> Int = "mb_bls_g2_mul"
 ///|
+#borrow(a, b)
 extern "c" fn bls_g2_equal(a : Bytes, b : Bytes) -> Int = "mb_bls_g2_equal"
 ///|
+#borrow(msg, dst, out)
 extern "c" fn bls_g2_hash(msg : Bytes, dst : Bytes, out : FixedArray[Byte]) -> Int = "mb_bls_g2_hash"
 ///|
+#borrow(a, out)
 extern "c" fn bls_g2_canon(a : Bytes, out : FixedArray[Byte]) -> Int = "mb_bls_g2_canon"
 ///|
+#borrow(data, out)
 extern "c" fn bls_g2_msm(data : Bytes, n : Int, out : FixedArray[Byte]) -> Int = "mb_bls_g2_msm"
 ///|
+#borrow(g1, g2, out)
 extern "c" fn bls_miller(g1 : Bytes, g2 : Bytes, out : FixedArray[Byte]) -> Int = "mb_bls_miller"
 ///|
+#borrow(a, b, out)
 extern "c" fn bls_mul_ml(a : Bytes, b : Bytes, out : FixedArray[Byte]) -> Int = "mb_bls_mul_ml"
 ///|
+#borrow(a, b)
 extern "c" fn bls_final_verify(a : Bytes, b : Bytes) -> Int = "mb_bls_final_verify"
 
 ///|
@@ -46,7 +63,7 @@ fn bls_scalar_bytes(n : BigInt) -> Bytes {
     v = v + r
   }
   let out = FixedArray::make(32, b'\x00')
-  let mut tmp = FixedArray::make(32, b'\x00')
+  let tmp = FixedArray::make(32, b'\x00')
   let mut len = 0
   let mut x = v
   while x > 0N && len < 32 {
