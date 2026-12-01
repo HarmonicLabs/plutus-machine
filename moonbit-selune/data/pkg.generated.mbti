@@ -10,6 +10,8 @@ pub fn data_b(Bytes) -> Data
 
 pub fn data_constr(@bigint.BigInt, Array[Data]) -> Data
 
+pub fn data_from_cbor(Bytes) -> Data raise DataCborError
+
 pub fn data_i(@bigint.BigInt) -> Data
 
 pub fn data_list(Array[Data]) -> Data
@@ -18,7 +20,12 @@ pub fn data_map(Array[(Data, Data)]) -> Data
 
 pub fn data_tag(Data) -> Int32
 
+pub fn data_to_cbor(Data) -> Bytes raise DataCborError
+
 // Errors
+pub suberror DataCborError {
+  DataCborError(String)
+}
 
 // Types and methods
 pub enum Data {
