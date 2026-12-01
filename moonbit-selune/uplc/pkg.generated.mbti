@@ -89,6 +89,8 @@ pub fn default_uplc_version() -> UPLCVersion
 
 pub fn is_well_formed_const_type(Array[ConstTyTag]) -> Bool
 
+pub fn parse_uplc_flat(Bytes) -> (UPLCVersion, Term) raise UplcError
+
 pub fn term_apply(Term, Term) -> Term
 
 pub fn term_builtin(BuiltinTag) -> Term
@@ -110,6 +112,9 @@ pub fn term_lambda(Term) -> Term
 pub fn term_var(Int32) -> Term
 
 // Errors
+pub suberror UplcError {
+  UplcError(String)
+}
 
 // Types and methods
 #derive(Eq)
