@@ -1,6 +1,3 @@
 import {
   "harmoniclabs/plutus_machine_selune/data" @data,
-  "moonbitlang/core/encoding/hex",
-  "moonbitlang/core/encoding/utf8",
-  "moonbitlang/core/string",
 }
