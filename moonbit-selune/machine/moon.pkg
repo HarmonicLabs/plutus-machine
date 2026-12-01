@@ -3,4 +3,10 @@ import {
   "harmoniclabs/plutus_machine_selune/data" @data,
   "harmoniclabs/plutus_machine_selune/costs" @costs,
   "harmoniclabs/plutus_machine_selune/uplc" @uplc,
+  "moonbitlang/core/encoding/utf8",
+  "moonbitlang/core/string",
+  "moonbitlang/x/crypto",
+  "justinwongcn/experimental_crypto/hash" @hash,
+  "justinwongcn/experimental_crypto/sha3" @sha3,
+  "justinwongcn/experimental_crypto/ed25519" @ed25519,
 }
