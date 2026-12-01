@@ -68,7 +68,7 @@ test "2026 suite report" {
   inspect(eval_failures, content="212")
   inspect(success, content="724")
   inspect(bls_cases, content="127")
-  inspect(matched, content="596")
-  inspect(budget_matched, content="596")
+  inspect(matched, content="597")
+  inspect(budget_matched, content="597")
 }
 

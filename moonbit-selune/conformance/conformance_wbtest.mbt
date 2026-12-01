@@ -30,9 +30,10 @@ fn strip_comments(text : String) -> String {
   let lines = text.split("\n")
   let out : Array[String] = []
   for line in lines {
-    match line.find("--") {
-      Some(i) => out.push(line[:i].to_owned())
-      None => out.push(line.to_owned())
+    if line.trim_start().has_prefix("--") {
+      out.push("")
+    } else {
+      out.push(line.to_owned())
     }
   }
   out.join("\n").trim().to_owned()
