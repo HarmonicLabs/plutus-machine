@@ -24,3 +24,6 @@ bench/results
 # MoonBit build output (experiment)
 moonbit/_build/
 moonbit/.mooncakes/
+.mooncakes/
+_build/
+.agentic/
