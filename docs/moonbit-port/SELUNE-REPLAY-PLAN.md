@@ -120,7 +120,7 @@ String-07 was fixed separately: candidate `cand:sha256:778c2a70e4bf8fd9`, valida
 
 ## B7 — Swap
 
-Only after parity:
+**Status:** ready for decision. Non-BLS 597/597 and BLS 127/127 pass results and exact budgets; 29/29 tests. Remaining caveat: BLS is native-only via blst FFI.
 - select `moonbit-selune` as the port module,
 - keep `moonbit` as reference until final review,
 - update root `moon.work`, docs, and tracker.
