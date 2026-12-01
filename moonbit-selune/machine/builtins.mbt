@@ -1269,6 +1269,9 @@ fn eval_builtin(
         _ => v_err("scaleValue :: invalid arguments")
       }
     }
-    _ => v_err("builtin not implemented")
+    _ => match eval_bls(tag, args) {
+      Some(value) => value
+      None => v_err("builtin not implemented")
+    }
   }
 }

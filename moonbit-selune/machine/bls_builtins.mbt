@@ -279,19 +279,19 @@ fn eval_bls(tag : @uplc.BuiltinTag, args : Array[Value]) -> Value? {
     }
     @uplc.BuiltinTag::Bls12381FinalVerify => {
       match (as_bls_ml(args[0]), as_bls_ml(args[1])) {
-        (Some(a), Some(b)) => Some(v_bool(bls_final_verify(a, b) == 1)),
+        (Some(a), Some(b)) => Some(v_bool(bls_final_verify(a, b) == 1))
         _ => Some(v_err("bls12_381_finalVerify :: invalid arguments"))
       }
     }
     @uplc.BuiltinTag::Bls12381G1MultiScalarMul => {
       match (as_int_list(args[0]), as_g1_list(args[1])) {
-        (Some(scalars), Some(points)) => Some(msm_g1(scalars, points)),
+        (Some(scalars), Some(points)) => Some(msm_g1(scalars, points))
         _ => Some(v_err("bls12_381_G1_multiScalarMul :: invalid arguments"))
       }
     }
     @uplc.BuiltinTag::Bls12381G2MultiScalarMul => {
       match (as_int_list(args[0]), as_g2_list(args[1])) {
-        (Some(scalars), Some(points)) => Some(msm_g2(scalars, points)),
+        (Some(scalars), Some(points)) => Some(msm_g2(scalars, points))
         _ => Some(v_err("bls12_381_G2_multiScalarMul :: invalid arguments"))
       }
     }
