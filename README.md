@@ -54,7 +54,8 @@ machine/       CEK machine, builtin evaluator, hashes/signatures, BLS FFI
 conformance/   fixture, machine, builtin and BLS tests
 testdata/      Plutus 2026 fixtures and flat benchmark scripts
 cmd/main/      native evaluation CLI
-scripts/       test gate
+cmd/bench/     Blink Labs benchmark runner
+scripts/       test and benchmark gates
 ```
 
 `machine/native/blst/` vendors the portable C BLS12-381 implementation under
@@ -173,6 +174,27 @@ portable blst C sources.
 - `bls_server.c` uses blst's portable C limb path; no assembly object is needed.
 
 BLS is native-only and is not available on the JS or wasm-gc targets.
+
+## Benchmark
+
+`cmd/bench` runs the Blink Labs `plutus_use_cases` corpus and emits the JSON
+shape consumed by `cardano-plutus-vm-benchmark`:
+
+```bash
+git clone https://github.com/blinklabs-io/cardano-plutus-vm-benchmark /tmp/blinklabs-bench
+./scripts/bench.sh /tmp/blinklabs-bench/data/plutus_use_cases /tmp/bench-full.json
+PVB_TIER=eval ./scripts/bench.sh /tmp/blinklabs-bench/data/plutus_use_cases /tmp/bench-eval.json
+```
+
+The full tier times flat decode + evaluation; `PVB_TIER=eval` decodes once and
+times evaluation only. `BENCH_WARMUP`, `BENCH_MIN_ITERS`, and `BENCH_BUDGET_MS`
+control the loop (defaults 5, 50, 5000). The JSON can be converted with:
+
+```bash
+python3 /tmp/blinklabs-bench/parsers/parse_plutus_machine_json.py /tmp/bench-full.json
+```
+
+Results from the first run are in `docs/BENCHMARK.md`.
 
 ## Conformance suite
 

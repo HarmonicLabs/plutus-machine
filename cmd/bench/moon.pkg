@@ -1,0 +1,10 @@
+pkgtype(kind: "executable")
+
+import {
+  "harmoniclabs/plutus_machine/machine",
+  "harmoniclabs/plutus_machine/uplc",
+  "moonbitlang/core/bench" @corebench,
+  "moonbitlang/core/env",
+  "moonbitlang/core/string",
+  "moonbitlang/x/fs",
+}
