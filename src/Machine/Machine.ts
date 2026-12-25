@@ -6,8 +6,8 @@ import { MachineState, MachineStateCompute, MachineStateDone, MachineStateReturn
 import { MachineStateTag } from "../_internal/MachineStateTag";
 import { MachineContextTag } from "../_internal/MachineContextTag";
 import { CEKEnv, extendEnv, lookupEnv } from "../CEKEnv";
-import { costModelToMachineCosts, MachineCosts } from "./MachineCosts";
-import { costModelV4ToBuiltinCosts, LATEST_PROTOCOL_VERSION } from "./BuiltinCosts";
+import { costModelToMachineCosts, defaultV1MachineCosts, defaultV3MachineCosts, MachineCosts } from "./MachineCosts";
+import { costModelV1ToBuiltinCosts, costModelV2ToBuiltinCosts, costModelV4ToBuiltinCosts, LATEST_PROTOCOL_VERSION } from "./BuiltinCosts";
 
 export interface MachineOptions {
     /** the protocol version (major) the costs are computed for; the latest one the package knows when left out */
@@ -61,6 +61,18 @@ export interface EvalResult {
     result: CEKValueObj;
     budgetSpent: ExBudget;
     logs: string[];
+}
+
+/** optional hard caps checked at every charge during `eval` */
+export interface MachineMaxBudget {
+    /** maximum cpu spent by one `eval` */
+    cpu: bigint | number,
+    /** maximum memory spent by one `eval` */
+    mem: bigint | number,
+    /** wall-clock timestamp in `Date.now()` milliseconds */
+    deadlineMs?: number,
+    /** `eval` stops before a single builtin step costing more than this */
+    maxStepCpu?: bigint | number
 }
 
 const DEFAULT_SHA2_256_MIN_BYTES = 2048;
@@ -117,6 +129,9 @@ export class Machine {
      */
     setStepHook( hook: MachineStepHook | undefined ): void { this.stepHook = hook; }
 
+    /** optional hard caps on an `eval` (see `MachineMaxBudget`) */
+    maxBudget?: MachineMaxBudget;
+
     private spendBudget(cost: IExBudget): CEKError | undefined {
         this.budget.sub(cost);
         const { cpu, mem } = this.budget;
@@ -156,18 +171,25 @@ export class Machine {
         const isV1 = isCostModelsV1(costmodel);
         if (!(isV4 || isV3 || isV2 || isV1)) throw new Error("invalid machine costs");
 
+        const majorProtocolVersion = options.majorProtocolVersion ?? LATEST_PROTOCOL_VERSION;
+
         // ALWAYS CHECK LATEST VERSION FIRST
         this.builtinCosts = isV4 ? toCostModelV4(costmodel as AnyV4CostModel) :
             isV3 ? costModelV3ToFakeV4(costmodel as AnyV3CostModel) :
             isV2 ? costModelV3ToFakeV4(costModelV2ToFakeV3(costmodel as AnyV2CostModel)) :
                    costModelV3ToFakeV4(costModelV1ToFakeV3(costmodel as AnyV1CostModel));
 
-        this.machineCosts = costModelToMachineCosts(this.builtinCosts);
+        // V1/V2 step costs are 16000/100 from protocol 9; the fake-V4 path leaves V3-only keys at a_lot
+        this.machineCosts = isV4 || isV3
+            ? costModelToMachineCosts(this.builtinCosts)
+            : majorProtocolVersion < 9 ? defaultV1MachineCosts : defaultV3MachineCosts;
         this.logs = [];
 
         this.builtinEvaluator = new BnCEK(
-            // a V1 or V2 model keeps the cost shapes those versions have
-            costModelV4ToBuiltinCosts(this.builtinCosts, !(isV4 || isV3), options.majorProtocolVersion ?? LATEST_PROTOCOL_VERSION),
+            // a V1 or V2 model keeps the language's own cost shapes and parameters
+            isV4 || isV3 ? costModelV4ToBuiltinCosts(this.builtinCosts, false, majorProtocolVersion) :
+            isV2 ? costModelV2ToBuiltinCosts(costmodel as AnyV2CostModel, majorProtocolVersion) :
+                   costModelV1ToBuiltinCosts(costmodel as AnyV1CostModel, majorProtocolVersion),
             this.budget,
             this.logs
         );
@@ -250,9 +272,59 @@ export class Machine {
         if( this.evaluatingAsync ) throw new Error( BUSY );
         this.resetLogs();
         const budgetBefore = this.budget.clone();
-        const result = this.run( term );
-        const budgetSpent = ExBudget.spent( budgetBefore, this.budget );
-        return { result, budgetSpent, logs: this.logs };
+        // optional hard caps on the machine budget: stop as soon as a charge is applied
+        // (or before one that costs more than maxStepCpu)
+        const maxBudget = this.maxBudget;
+        const budget = this.budget;
+        const originalSub = budget.sub.bind( budget );
+        let inBuiltin = false;
+        const builtinEvaluator = this.builtinEvaluator;
+        const originalBuiltinBudget = builtinEvaluator?.machineBudget;
+        if( maxBudget !== undefined )
+        {
+            const maxCpu = BigInt( maxBudget.cpu );
+            const maxMem = BigInt( maxBudget.mem );
+            const deadline = typeof maxBudget.deadlineMs === "number" ? maxBudget.deadlineMs : 0;
+            const maxStep = maxBudget.maxStepCpu != null ? BigInt( maxBudget.maxStepCpu ) : n0;
+            budget.sub = ( other: IExBudget ) => {
+                const stepCpu = BigInt( other.cpu || 0 );
+                if( maxStep && inBuiltin && stepCpu > maxStep ) {
+                    const err: any = new Error( "single builtin step cost " + stepCpu.toString() + " exceeds the per-step limit " + maxStep.toString() );
+                    err.timedOut = true;
+                    err.stepTooLarge = true;
+                    throw err;
+                }
+                originalSub( other );
+                if( deadline && Date.now() > deadline ) {
+                    const err: any = new Error( "evaluation wall-clock limit reached" );
+                    err.timedOut = true;
+                    throw err;
+                }
+                const spentCpu = budgetBefore.cpu - budget.cpu;
+                const spentMem = budgetBefore.mem - budget.mem;
+                if( spentCpu > maxCpu || spentMem > maxMem ) {
+                    const err: any = new Error( "execution budget exceeded" );
+                    err.budgetExceeded = true;
+                    err.budgetSpent = { cpu: spentCpu, mem: spentMem };
+                    throw err;
+                }
+            };
+            // only builtin charges go through the per-step cap; batched step charges are larger
+            builtinEvaluator.machineBudget = {
+                get cpu() { return budget.cpu; },
+                get mem() { return budget.mem; },
+                sub: ( x: IExBudget ) => { inBuiltin = true; try { budget.sub( x ); } finally { inBuiltin = false; } },
+                add: ( x: IExBudget ) => { inBuiltin = true; try { budget.add( x ); } finally { inBuiltin = false; } },
+            } as any;
+        }
+        try {
+            const result = this.run( term );
+            const budgetSpent = ExBudget.spent( budgetBefore, this.budget );
+            return { result, budgetSpent, logs: this.logs };
+        } finally {
+            budget.sub = originalSub;
+            if( maxBudget !== undefined ) builtinEvaluator.machineBudget = originalBuiltinBudget!;
+        }
     }
 
     /**
