@@ -1,6 +1,6 @@
 import { UPLCBuiltinTag } from "@harmoniclabs/uplc";
 import { ConstMinOrQuadratic2InXY, Quadratic2InMaxMin, ConstYOrLinearZ, CostFunction, ExpModCost, FixedCost, Linear1, Linear2InBothAdd, Linear2InBothMult, Linear2InBothSub, Linear2InMax, Linear2InMin, Linear2InX, Linear2InY, Linear3InMaxYZ, Linear3InX, Linear3InY, Linear3InYAndZ, Linear3InZ, LinearOnEqualXY, OneArg, Quadratic1, Quadratic2InY, Quadratic3InZ, SixArgs, ThreeArgs, TwoArgs, WithInteraction, XGtEqOrConst, YGtEqOrConst } from "./costFunctions";
-import { AnyV1CostModel, costModelV1ToFakeV2, AnyV2CostModel, toCostModelV2, isCostModelsV2, costModelV2ToFakeV3, costModelV1ToFakeV3, AnyV3CostModel, toCostModelV3, isCostModelsV3, AnyV4CostModel, isCostModelsV4, toCostModelV4, costModelV3ToFakeV4, CostModelPlutusV4 } from "@harmoniclabs/cardano-costmodels-ts";
+import { AnyV1CostModel, costModelV1ToFakeV2, AnyV2CostModel, toCostModelV2, isCostModelsV2, costModelV2ToFakeV3, costModelV1ToFakeV3, AnyV3CostModel, toCostModelV3, isCostModelsV3, AnyV4CostModel, isCostModelsV4, toCostModelV4, costModelV3ToFakeV4, CostModelPlutusV4, toCostModelV1 } from "@harmoniclabs/cardano-costmodels-ts";
 import { defineReadOnlyProperty, hasOwn } from "@harmoniclabs/obj-utils";
 import { assert } from "../../utils/assert";
 
@@ -135,12 +135,20 @@ export const LATEST_PROTOCOL_VERSION = 11;
 
 export function costModelV1ToBuiltinCosts( costmdls: AnyV1CostModel, majorProtocolVersion: number = LATEST_PROTOCOL_VERSION ): <Tag extends UPLCBuiltinTag>( tag: Tag ) => BuiltinCostsOf<Tag>
 {
-    return costModelV3ToBuiltinCosts( costModelV1ToFakeV3({ ...costmdls }), true, majorProtocolVersion )
+    return legacyIntegerCosts(
+        toCostModelV1( costmdls ),
+        costModelV3ToBuiltinCosts( costModelV1ToFakeV3({ ...costmdls }), true, majorProtocolVersion ),
+        majorProtocolVersion
+    );
 }
 
 export function costModelV2ToBuiltinCosts( costmdls: AnyV2CostModel, majorProtocolVersion: number = LATEST_PROTOCOL_VERSION ): <Tag extends UPLCBuiltinTag>( tag: Tag ) => BuiltinCostsOf<Tag>
 {
-    return costModelV3ToBuiltinCosts( costModelV2ToFakeV3({ ...costmdls }), true, majorProtocolVersion )
+    return legacyIntegerCosts(
+        toCostModelV2( costmdls ),
+        costModelV3ToBuiltinCosts( costModelV2ToFakeV3({ ...costmdls }), true, majorProtocolVersion ),
+        majorProtocolVersion
+    );
 }
 
 /**
@@ -155,6 +163,8 @@ export function costModelV3ToBuiltinCosts( costmdls: AnyV3CostModel, beforeV3: b
     const costs = { ...toCostModelV3( costmdls ) };
     /** from version 11: `divideInteger` and `modInteger` on the larger and the smaller size, with no constant */
     const bothSidesOfTheDiagonal = !( majorProtocolVersion < 11 );
+    /** until version 9 (shapes A): `multiplyInteger` adds sizes; `verifyEd25519Signature` costs its signature */
+    const beforeV9 = beforeV3 && majorProtocolVersion < 9;
     assert(
         isCostModelsV3( costs ),
         "invalid cost models passed"
@@ -207,8 +217,8 @@ export function costModelV3ToBuiltinCosts( costmdls: AnyV3CostModel, beforeV3: b
             break;
             case UPLCBuiltinTag.multiplyInteger:
                 return readonly({
-                    // V3: intercept + slope * ( x * y ); before: intercept + slope * ( x + y )
-                    cpu: new ( beforeV3 ? Linear2InBothAdd : Linear2InBothMult )(
+                    // V3 and V1/V2 from version 9: intercept + slope * ( x * y ); before: intercept + slope * ( x + y )
+                    cpu: new ( beforeV9 ? Linear2InBothAdd : Linear2InBothMult )(
                         BigInt( costs["multiplyInteger-cpu-arguments-intercept"] ),
                         BigInt( costs["multiplyInteger-cpu-arguments-slope"] ),
                     ),
@@ -444,8 +454,8 @@ export function costModelV3ToBuiltinCosts( costmdls: AnyV3CostModel, beforeV3: b
             break;
             case UPLCBuiltinTag.verifyEd25519Signature:
                 return readonly({
-                    // ( key, message, signature ): V3 costs the message; before, the signature
-                    cpu: new ( beforeV3 ? Linear3InZ : Linear3InY )(
+                    // ( key, message, signature ): V3 and V1/V2 from version 9 cost the message; before, the signature
+                    cpu: new ( beforeV9 ? Linear3InZ : Linear3InY )(
                         BigInt( costs["verifyEd25519Signature-cpu-arguments-intercept"] ),
                         BigInt( costs["verifyEd25519Signature-cpu-arguments-slope"] )
                     ),
@@ -977,6 +987,70 @@ export function costModelV3ToBuiltinCosts( costmdls: AnyV3CostModel, beforeV3: b
         throw new Error("unmatched builtin cost")
 
     }) as <Tag extends UPLCBuiltinTag>( tag: Tag ) => BuiltinCostsOf<Tag>;
+}
+
+/**
+ * Plutus V1/V2 cost the integer builtins with the language's own models (constant above the
+ * diagonal, otherwise intercept + slope * x * y; memory max(minimum, x - y)), and the fake-V3
+ * conversion drops their division parameters in favour of V3 defaults. Override the four
+ * division builtins with the language's named parameters; from protocol 11 `divideInteger`
+ * and `modInteger` are above and below the diagonal without a constant, and `modInteger`
+ * and `remainderInteger` memory follows the second size.
+ */
+export function legacyIntegerCosts(
+    named: Record<string, any>,
+    base: <Tag extends UPLCBuiltinTag>( tag: Tag ) => BuiltinCostsOf<Tag>,
+    majorProtocolVersion: number = LATEST_PROTOCOL_VERSION
+): <Tag extends UPLCBuiltinTag>( tag: Tag ) => BuiltinCostsOf<Tag>
+{
+    const overrides: Record<number, any> = {};
+    const divs: [string, UPLCBuiltinTag][] = [
+        [ "divideInteger",    UPLCBuiltinTag.divideInteger ],
+        [ "quotientInteger",  UPLCBuiltinTag.quotientInteger ],
+        [ "remainderInteger", UPLCBuiltinTag.remainderInteger ],
+        [ "modInteger",       UPLCBuiltinTag.modInteger ],
+    ];
+    for( const [ name, tag ] of divs )
+    {
+        const intercept = named[ name + "-cpu-arguments-model-arguments-intercept" ];
+        if( intercept == null ) continue;
+
+        const cpuMult = new Linear2InBothMult(
+            BigInt( intercept ),
+            BigInt( named[ name + "-cpu-arguments-model-arguments-slope" ] )
+        );
+        const aboveAndBelow = (
+            tag === UPLCBuiltinTag.divideInteger ||
+            tag === UPLCBuiltinTag.modInteger
+        ) && majorProtocolVersion >= 11;
+        const cpu = aboveAndBelow
+            ? cpuMult
+            : new XGtEqOrConst(
+                BigInt( named[ name + "-cpu-arguments-constant" ] ),
+                cpuMult
+            );
+
+        const memLinearY = majorProtocolVersion >= 11 && (
+            tag === UPLCBuiltinTag.modInteger ||
+            tag === UPLCBuiltinTag.remainderInteger
+        );
+        const mem = memLinearY
+            ? new Linear2InY(
+                BigInt( named[ name + "-memory-arguments-intercept" ] ),
+                BigInt( named[ name + "-memory-arguments-slope" ] )
+            )
+            : new Linear2InBothSub(
+                BigInt( named[ name + "-memory-arguments-intercept" ] ),
+                BigInt( named[ name + "-memory-arguments-slope" ] ),
+                BigInt( named[ name + "-memory-arguments-minimum" ] )
+            );
+
+        const result: any = {};
+        defineReadOnlyProperty( result, "mem", mem );
+        defineReadOnlyProperty( result, "cpu", cpu );
+        overrides[ tag ] = result;
+    }
+    return (( tag: UPLCBuiltinTag ) => hasOwn( overrides, tag ) ? overrides[ tag ] : base( tag )) as any;
 }
 
 /** @param beforeV3 see `costModelV3ToBuiltinCosts`; @param majorProtocolVersion likewise */
